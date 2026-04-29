@@ -22,7 +22,7 @@ source_of_truth:
 - Detailed DTO schemas for every EndpointMap DTO group.
 - Individual state specs split from [.memory-bank/states/state-machines-baseline.md](states/state-machines-baseline.md): LocationState, GladeChat, FriendshipRequest, FamilyVote, Report.
 - UI interaction specs for map-first screen, glade chat overlay, whisper, congress/voting and admin geo UI.
-- Admin chat search detailed spec: closed for MVP by [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md) and [.memory-bank/runbooks/moderation-case-access.md](runbooks/moderation-case-access.md); broad search stays blocked, only case-scoped/report/compliance/break-glass access may proceed.
+- Admin chat search detailed spec: closed for MVP by [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md) and [.memory-bank/runbooks/moderation-case-access.md](runbooks/moderation-case-access.md); admin retained-chat search/read may proceed with approved reason/query/context/redaction/audit rules, while moderator read stays report/case-grant-only.
 - Telegram/WebView background location research note or ADR.
 - Detailed JSON schema files for each `EventPayloadSpec` after concrete event-producing implementation tasks select DTO serializers.
 
@@ -33,7 +33,7 @@ source_of_truth:
 - Seed-data spec for system family `Государство`, status topics, preset statuses and initial geo objects.
 
 ## Closed / Reframed Gaps
-- TASK-W0-006: P1 admin chat search gap is reframed as a strict case-scoped operational access spec. Broad `/admin/chat-search?q=...` remains blocked for MVP; implementation tasks may proceed only against the approved case/report/compliance/break-glass scope in the security contract and moderation runbook.
+- TASK-W0-006 plus `TASK-ADMIN-CHAT-SEARCH-DECISION`: P1 admin chat search gap is closed for MVP. Admin can search/read retained `glade`, `whisper`, `district` and `congress` chats through approved reason/query/context/redaction/audit rules; moderator read remains report/case-grant-only.
 - TASK-W0-007: P1 Telegram notification matrix gap is closed for MVP. Only `service_moderation` and explicit `critical_social` triggers in [.memory-bank/features/FT-015-telegram-notifications.md](features/FT-015-telegram-notifications.md) and [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md) are implementation-ready; unknown categories/triggers must not send Telegram notifications.
 - TASK-W0-008: P1 per-event SSE/outbox allowlist and topic-authorization gap is reframed as an initial `EventPayloadSpec` contract in [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md). Event-producing tasks can proceed only when they name an existing row or add a narrower approved row; exact serializer JSON schemas remain a later implementation-level detail.
 - TASK-W0-009: P1 family meet-in-one-place threshold gap is closed for MVP in [.memory-bank/features/FT-009-family-foundation.md](features/FT-009-family-foundation.md). Family creation implementation must enforce backend `verified_location` only, freshness <= `10 sec`, accuracy <= `25 m`, pairwise founder distance <= `25 m`, non-suspicious location state and one `30 sec` synchronization window.

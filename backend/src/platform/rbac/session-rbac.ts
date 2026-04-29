@@ -5,6 +5,7 @@ export type Permission =
   | "moderation.case.grant"
   | "admin.geo.read"
   | "admin.geo.mutate"
+  | "admin.chat.search"
   | "admin.character.mutate"
   | "admin.role.update"
   | "admin.break_glass";
@@ -41,6 +42,9 @@ export function hasPermission(context: SessionRbacContext | null | undefined, pe
   }
   if (permission === "admin.geo.mutate") {
     return roles.has("geo_admin") || roles.has("admin");
+  }
+  if (permission === "admin.chat.search") {
+    return roles.has("admin");
   }
   if (permission === "admin.character.mutate") {
     return roles.has("admin");

@@ -21,7 +21,7 @@ source_of_truth:
 - Moderator cannot appoint moderators if that is admin-only.
 - Admin can view families and elder composition.
 - Admin-only gender and enlightened changes are auditable.
-- Admin chat search, if implemented, must be scoped, audited and retention-aware according to [.memory-bank/contracts/security-and-platform.md](../contracts/security-and-platform.md): security/platform contract.
+- Admin chat search/read covers retained `glade`, `whisper`, `district` and `congress` text history and must enforce allowlisted reason, required non-empty case-insensitive query, max `20` matches, `10` before/`10` after context, sensitive redaction and mandatory audit without raw query/hash/content according to [.memory-bank/contracts/security-and-platform.md](../contracts/security-and-platform.md): security/platform contract.
 
 ## Edge Cases & Failure Modes
 - Non-admin calls admin endpoint: reject.
@@ -29,7 +29,7 @@ source_of_truth:
 - Admin changes with reused `operation_id`: idempotent result.
 
 ## Verification Targets
-- Endpoint map: `/admin/geo/*`, `/admin/accounts/{account_id}/roles`, `/admin/characters/{character_id}/gender`, `/admin/characters/{character_id}/enlightened`, `/admin/chat-search/cases/{case_id}?grant_id&...`.
+- Endpoint map: `/admin/geo/*`, `/admin/accounts/{account_id}/roles`, `/admin/characters/{character_id}/gender`, `/admin/characters/{character_id}/enlightened`, `/admin/chat-search?reason_code&q&...`.
 - Events: `account.roles_updated`, `character.enlightened_updated`.
 
 ## Test Strategy Pointers

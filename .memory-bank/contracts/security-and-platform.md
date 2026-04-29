@@ -33,22 +33,25 @@ source_of_truth:
 - SSE/outbox/audit payloads MUST NOT include exact coordinates unless the event type allowlist explicitly permits it.
 
 ## Moderation And Admin Access
-- Status: approved MVP security policy for `TASK-W0-006`; this contract overrides broader PRD wording about moderators seeing all chats until a later approved spec changes it.
+- Status: updated by `TASK-ADMIN-CHAT-SEARCH-DECISION`; this contract allows audited admin search/read while keeping moderator access case-bound.
 - Default policy: chat and whisper bodies are private to authorized participants; staff access is denied unless one of the approved operational scopes below applies.
 - Approved operational scopes:
   - report case context: a moderator/admin can view bounded context for an open report where the reporter is a participant or the report target/message belongs to the conversation;
-  - admin compliance/export case: a super admin can run a bounded search/export for a named safety, legal or abuse-investigation case;
+  - admin chat search/read: any admin can search and read retained `glade`, `whisper`, `district` and `congress` chat content through the approved `/admin/chat-search` surface when the request satisfies the reason, query, result-limit, context, redaction and audit constraints below;
   - break-glass: a super admin can access a bounded scope for imminent safety or platform-integrity risk, with mandatory post-review.
-- Case-bound access MUST define actor account id, actor role, reason code, case/report id, conversation type, target conversation ids, message time window, expiry and audit payload before any content retrieval.
-- Direct moderator lookup of a whisper by arbitrary `whisper_id` is not allowed unless backed by a case grant or break-glass record.
-- Direct browsing of all glade, whisper, district or congress history is not allowed for moderators, admins or super admins.
-- Broad `/admin/chat-search?q=...` over all retained chat history remains blocked for MVP.
-- `/admin/chat-search` may proceed only as a case-scoped endpoint after implementation tasks can enforce all of these constraints:
-  - caller has `role_admin` or `super_admin` permission for compliance/export cases, or moderator report-review permission for report-context cases;
-  - request includes `case_id` or `report_id`, `reason_code`, conversation type allowlist, target conversation ids or participant ids from the case, search text or message id filters, bounded time window and `operation_id` for export-like actions;
-  - the effective search universe is the intersection of the case grant, retention policy and caller permission, never the full database;
-  - result DTOs use redaction rules from this contract and never include raw exact coordinates, Telegram auth data, unrelated participant account data or expired media bodies;
-  - every query and every content view writes an audit event with result count and scope metadata but not raw message bodies.
+- Case-bound moderator access MUST define actor account id, actor role, reason code, case/report id, conversation type, target conversation ids, message time window, expiry and audit payload before any content retrieval.
+- Direct moderator lookup of a whisper by arbitrary `whisper_id` is not allowed unless backed by a report/case grant or break-glass record.
+- Direct moderator browsing of all glade, whisper, district or congress history is not allowed.
+- Admin `/admin/chat-search` MAY search/read across all retained `glade`, `whisper`, `district` and `congress` text history, including whispers and congress, only after implementation tasks can enforce all of these constraints:
+  - caller has admin permission; `legal_request` is available to all admins and does not require super-admin-only elevation;
+  - request includes allowlisted `reason_code`: `safety_investigation`, `user_support`, `abuse_prevention`, `legal_request` or `system_debug`;
+  - request includes required non-empty `q`; matching is case-insensitive;
+  - result set is capped at max `20` matching messages per query;
+  - every returned match includes bounded context of at most `10` messages before and `10` messages after the matched message in the same conversation;
+  - result DTOs use redaction rules from this contract and never include raw exact coordinates, Telegram auth data, unrelated participant account data, internal moderation notes outside the allowed surface or expired media bodies/URLs;
+  - search applies retention and active hold policy; expired or physically deleted content is not searchable;
+  - every query and every content view writes audit metadata with actor, role, reason code, chat types searched, result count, context count, time window when supplied and trace id;
+  - audit payloads MUST NOT contain raw query text, query hashes, raw message bodies, text excerpts, media content or returned context content.
 
 ## Chat Content Retention, Redaction And Holds
 - Text retention defaults remain bounded by data class:
@@ -62,7 +65,7 @@ source_of_truth:
   - no raw `verified_location`, no raw Telegram ids/init data, no session/account secrets, no internal moderation notes outside the case;
   - no expired media body/URL; at most media type, expired marker and timestamp;
   - participant metadata limited to character ids, public nicknames and role relevant to the case.
-- Audit payloads MUST store scope metadata, result counts, filters and grant ids; audit payloads MUST NOT store raw message bodies.
+- Audit payloads MUST store scope metadata, result counts, filters and grant ids where applicable; audit payloads MUST NOT store raw message bodies, raw search queries, query hashes, text excerpts, media content or returned context content.
 
 ## Case Grants And Break-Glass
 - A case grant is an explicit authorization record created by `moderation-and-safety` for a report or by `admin-geo-and-roles`/RBAC for a compliance/export case.
@@ -177,6 +180,8 @@ source_of_truth:
   - `critical_social`: friendship/family actions requiring near-term user attention and already visible in-app.
 - Standalone broad `family`, `friendship`, marketing, engagement, proximity, chat-message and map-presence notification categories are not approved for MVP.
 - Unknown trigger/category combinations MUST NOT produce Telegram delivery.
+- Incoming Telegram webhook updates are untrusted dispatch inputs until secret validation and DTO validation pass. Accepted webhook DTOs MUST be plain objects with an own required numeric safe-integer `update_id >= 0`; missing, inherited/prototype, nonnumeric, non-plain or otherwise invalid `update_id` values are rejected with `TELEGRAM_WEBHOOK_INVALID`, empty error details and no raw payload or secret leakage.
+- Telegram webhook update deduplication MUST happen before dispatch. Duplicate or older already processed `update_id` values are acknowledged idempotently and MUST NOT invoke outbound dispatch again.
 
 | Trigger | Category | Recipient | Allowed payload | Rate limit | Opt-out behavior |
 |---|---|---|---|---|---|

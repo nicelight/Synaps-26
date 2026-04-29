@@ -31,7 +31,7 @@ A task is not done until it provides evidence for:
 | FT-003 | status gate unit tests, custom status e2e, map reflection check |
 | FT-004 | geometry validation, admin geo RBAC, social/trash visibility e2e |
 | FT-005 | glade visibility, participant roles, message limit, media TTL, pin/close prompt integration |
-| FT-006 | whisper proximity, single active whisper, participant-only access, moderator case-bound access |
+| FT-006 | whisper proximity, single active whisper, participant-only access, admin audited search/read, moderator case-bound access |
 | FT-007 | district containment, stale location denial, persistent history integration |
 | FT-008 | message progress, handshake distance, idempotent confirm, expiry windows |
 | FT-009 | founder full-mesh, family tag/name validation, leave lifecycle, location checks |

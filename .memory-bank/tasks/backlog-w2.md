@@ -4,14 +4,22 @@ status: draft
 ---
 # W2 Communication, Social Graph And Families
 
+## Scheduler Refresh 10
+- `TASK-FT005-004`, `TASK-FT006-003` and `TASK-FT011-002` are confirmed `done` with implementation gates and red-verification `semantic-pass`; the previous admin/moderation operational-access blockers are closed by implementation evidence.
+- W2 has no ready, planned, blocked or in-progress cards remaining.
+
 ## Scheduler Refresh 09
 - Ready queue currently contains no tasks.
 - `TASK-FT009-003` is `done` with full task-card verification PASS and red-verification R2 PASS.
 - `TASK-FT010-001` is `done` with backend command/domain/audit semantics, idempotency, EventPayloadSpec and red-verification R2 PASS evidence.
 - `TASK-FT010-002` is `done` as the completed Family Governance UI scope with verification PASS and red-verification PASS; the original backend command/audit card drift is recorded in `.protocols/TASK-FT010-002/context.md` and must not be used to promote audit/downstream work beyond satisfied acceptance.
 - `TASK-FT010-003` is closed as `done` for scheduler hygiene because its UI acceptance was satisfied by `TASK-FT010-002`; no separate runtime execution is required unless a future explicit split defines remaining endpoint/apply-decision work.
-- `TASK-FT011-002` remains blocked because congress operational access must stay behind approved case/grant access and admin/moderation gates.
-- `TASK-FT005-004` and `TASK-FT006-003` also remain blocked by explicit admin/moderation scoped-access gates, not by `TASK-W0-010` cookie evidence.
+- Superseded by `TASK-ADMIN-CHAT-SEARCH-DECISION`: the prior admin/moderation scoped-access blockers for `TASK-FT005-004`, `TASK-FT006-003` and `TASK-FT011-002` are resolved.
+
+## Decision Refresh TASK-ADMIN-CHAT-SEARCH-DECISION
+- `TASK-FT005-004`, `TASK-FT006-003` and `TASK-FT011-002` are promoted to `ready` because the user decision defines admin chat search/read and moderator report/case-grant access rules.
+- Admin can search/read retained `glade`, `whisper`, `district` and `congress` content through allowlisted reason, non-empty case-insensitive query, max `20` matches, `10` before/`10` after context, sensitive redaction and audit without raw query/hash/content.
+- Moderator read remains report/case-grant-only.
 
 
 ### TASK-FT005-001 — Glade Visibility And Participants
@@ -52,14 +60,15 @@ status: draft
 
 ### TASK-FT005-004 — Glade Admin Search Integration
 - TASK-ID: TASK-FT005-004
-- Status: blocked
+- Status: done
 - Wave: W2
 - Feature: FT-005
 - REQs: REQ-009, REQ-026, REQ-027
 - Depends on: TASK-W0-006, TASK-FT005-002
 - Touched files: `backend/src/slices/glade-chat/infrastructure/**`, `backend/src/slices/admin-geo-and-roles/**`, `tests/security/chat-search/**`
 - Tests: retention, redaction, audit and scoped search tests
-- Verify: admin search cannot return glade history outside approved scope
+- Verify: admin glade search enforces allowlisted reason, required query, max `20` matches, `10` before/`10` after context, redaction and audit without raw query/hash/content
+- Result: implemented glade-specific adapters into the common admin chat search foundation and existing FT-012 case-grant retrieval; admin broad glade search inherits reason/query/retention/context/redaction/audit rules, moderator broad glade search remains denied, and case-grant glade context remains bounded.
 - Docs: `.memory-bank/contracts/security-and-platform.md`, `.memory-bank/changelog.md`
 
 ### TASK-FT006-001 — Whisper Domain Rules
@@ -88,14 +97,15 @@ status: draft
 
 ### TASK-FT006-003 — Whisper Moderator Case Access
 - TASK-ID: TASK-FT006-003
-- Status: blocked
+- Status: done
 - Wave: W2
 - Feature: FT-006
 - REQs: REQ-010, REQ-017, REQ-026, REQ-027
 - Depends on: TASK-W0-006, TASK-FT006-002, TASK-FT012-003
 - Touched files: `backend/src/slices/whisper-chat/application/**`, `backend/src/slices/moderation-and-safety/**`, `tests/security/whisper-access/**`
 - Tests: case grant, break-glass audit, direct lookup denial
-- Verify: moderator cannot inspect whisper without case grant or break-glass record
+- Verify: admin can search/read retained whisper content only through constrained audited admin search, and moderator cannot inspect whisper without case grant or break-glass record
+- Result: implemented whisper-specific adapters into the common admin chat search foundation and existing FT-012 case-grant retrieval; admin broad whisper search inherits reason/query/retention/context/redaction/audit rules, moderator broad whisper search remains denied, and normal user participant-only privacy remains unchanged.
 - Docs: `.memory-bank/runbooks/moderation-case-access.md`, `.memory-bank/changelog.md`
 
 ### TASK-FT007-001 — District Chat Domain
@@ -258,13 +268,14 @@ status: draft
 
 ### TASK-FT011-002 — Congress Operational Access Hook
 - TASK-ID: TASK-FT011-002
-- Status: blocked
+- Status: done
 - Wave: W2
 - Feature: FT-011
 - REQs: REQ-016, REQ-026, REQ-027
 - Depends on: TASK-W0-006, TASK-FT011-001
 - Touched files: `backend/src/slices/congress-chat/application/**`, `tests/security/congress-access/**`
 - Tests: admin/moderator case grant access and nonmember denial
-- Verify: operational access follows approved chat-access spec only
+- Verify: admin can search/read retained congress content only through constrained audited admin search, and moderator access follows report/case-grant rules only
 - Docs: `.memory-bank/contracts/security-and-platform.md`, `.memory-bank/changelog.md`
+- Result: implemented congress-specific adapters into the common admin chat search foundation and existing FT-012 case-grant retrieval; admin broad congress search inherits reason/query/retention/context/redaction/audit rules, moderator broad congress search remains denied, case-grant congress context remains bounded, and active elder normal access remains unchanged.
 

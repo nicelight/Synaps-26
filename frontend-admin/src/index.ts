@@ -9,4 +9,5 @@ export function describeAdminAppShell(): string {
 }
 
 export * from "./features/characters/index.js";
+export * from "./features/chat-search/index.js";
 export * from "./features/geo/index.js";

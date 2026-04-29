@@ -15,7 +15,7 @@ status: draft
 ## Steps
 - Implement proximity and single-active-whisper domain rules.
 - Implement participant-only messages and end flow.
-- Integrate case-bound moderator access after W0 admin chat access spec.
+- Integrate case-bound moderator access and preserve the separate admin chat search/read policy from the security contract.
 
 ## Expected Touched Files
 - `backend/src/slices/whisper-chat/**`

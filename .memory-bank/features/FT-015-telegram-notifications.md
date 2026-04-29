@@ -17,6 +17,8 @@ source_of_truth:
 - `family` and `friendship` are not standalone broad categories in MVP; only the explicit `critical_social` triggers in the notification matrix are approved.
 - Every notification implementation MUST follow the MVP matrix below for trigger, recipient, payload, rate limit and opt-out behavior.
 - Telegram webhook requires Telegram secret validation.
+- Accepted Telegram webhook updates MUST be plain objects with an own required numeric safe-integer `update_id >= 0`; inherited/prototype `update_id`, arrays, null, dates and custom-prototype payloads are rejected with the common public-safe error envelope and no raw payload details.
+- Telegram webhook handling MUST deduplicate by Telegram `update_id` before dispatch: duplicate or older already processed `update_id` values are acknowledged idempotently and MUST NOT dispatch again.
 
 ## MVP Notification Matrix
 | ID | Category | Trigger | Recipient | Payload | Rate limit | Opt-out |
@@ -35,6 +37,8 @@ source_of_truth:
 
 ## Edge Cases & Failure Modes
 - Invalid Telegram secret: reject webhook.
+- Missing, inherited/prototype, nonnumeric or negative Telegram `update_id`: reject webhook with `TELEGRAM_WEBHOOK_INVALID`, empty public-safe details and no raw payload/secret leakage.
+- Duplicate or older already processed Telegram `update_id`: return safe ACK without duplicate dispatch.
 - Notification category not specified in the matrix: do not send a Telegram notification during implementation.
 - Recipient opted out of `critical_social`: skip outbound Telegram delivery and keep the in-app state unchanged.
 - Rate limit exceeded: coalesce to latest safe state where possible; otherwise skip delivery and keep audit/delivery metadata without sensitive payload.

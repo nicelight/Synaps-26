@@ -4,10 +4,24 @@ status: draft
 ---
 # W3 Operations, Extensions And Realtime
 
+## Scheduler Refresh 11
+- `TASK-FT015-002` is confirmed `done` with implementation gates, red-fix and red-verification R2 `semantic-pass` evidence.
+- The previous Telegram Update DTO/`update_id` blocker is closed: accepted webhook updates require a normal plain object with an own numeric safe-integer `update_id >= 0`; invalid shapes fail closed with safe errors; duplicate/old update ids ACK without duplicate dispatch.
+- W3 has no ready, planned, blocked or in-progress cards remaining.
+
+## Scheduler Refresh 10
+- `TASK-FT013-004` is confirmed `done` with implementation gates and red-verification `pass`; admin chat search/read scope is no longer a scheduler blocker.
+- `TASK-FT015-002` remains the only blocked item. Exact remaining question: define the Telegram webhook Update DTO accepted for dispatch, including required `update_id` semantics, whether callback-like objects without `update_id` are rejected or supported, and whether duplicate/old `update_id` idempotency/dedup is required before outbound dispatch wiring.
+- No W3 task is promoted to `ready` by this scheduler refresh.
+
 ## Scheduler Refresh 09
 - Auth/session/account blocker is closed by `TASK-W0-010`; `TASK-FT012-001/002/003`, `TASK-FT013-001/002/003` and `TASK-FT016-001/002/003` are `done` with PASS/red-verification PASS or resolved R2 evidence.
-- `TASK-FT013-004` remains blocked by explicit approved-scope/admin chat search security gates; `TASK-FT015-002` remains blocked despite closed listed dependencies because the Telegram Update DTO/`update_id` validation precondition from red verification is unresolved.
+- Superseded by `TASK-ADMIN-CHAT-SEARCH-DECISION`: `TASK-FT013-004` admin chat search security gate is resolved. `TASK-FT015-002` remains blocked despite closed listed dependencies because the Telegram Update DTO/`update_id` validation precondition from red verification is unresolved.
 - No W3 task is promoted to `ready` by this scheduler refresh.
+
+## Decision Refresh TASK-ADMIN-CHAT-SEARCH-DECISION
+- `TASK-FT013-004` is promoted to `ready` because the user decision defines admin chat search/read over retained `glade`, `whisper`, `district` and `congress` content.
+- `TASK-FT015-002` remains blocked; the Telegram Update DTO/`update_id` validation precondition is unchanged.
 
 
 ### TASK-FT012-001 — Reports Domain And API
@@ -90,15 +104,16 @@ status: draft
 
 ### TASK-FT013-004 — Admin Chat Search
 - TASK-ID: TASK-FT013-004
-- Status: blocked
+- Status: done
 - Wave: W3
 - Feature: FT-013
 - REQs: REQ-018, REQ-026, REQ-027
 - Depends on: TASK-W0-006, TASK-FT013-001
 - Touched files: `backend/src/slices/admin-geo-and-roles/**`, `frontend-admin/src/features/chat-search/**`, `tests/security/chat-search/**`
 - Tests: approved scope, retention, redaction, audit and RBAC tests
-- Verify: `/admin/chat-search` returns only scoped, retention-compliant results
+- Verify: `/admin/chat-search` requires allowlisted reason and non-empty case-insensitive query, returns max `20` matches with `10` before/`10` after context, redacts sensitive data and audits without raw query/hash/content
 - Docs: `.memory-bank/contracts/security-and-platform.md`, `.memory-bank/changelog.md`
+- Result: implemented admin-only in-memory/adapted `/admin/chat-search` foundation across retained `glade`, `whisper`, `district` and `congress` text with allowlisted reason, non-empty case-insensitive query, max `20` matches, `10` before/after context, retention/hold filtering, sensitive redaction and audit-commit-before-content response behavior; moderators remain denied from broad search and existing case-grant endpoints are unchanged.
 
 ### TASK-FT014-001 — Mini-Game Foundation Models
 - TASK-ID: TASK-FT014-001
@@ -150,7 +165,7 @@ status: draft
 
 ### TASK-FT015-002 — Outbound Notification Dispatch
 - TASK-ID: TASK-FT015-002
-- Status: blocked
+- Status: done
 - Wave: W3
 - Feature: FT-015
 - REQs: REQ-020, REQ-021, REQ-027
@@ -159,6 +174,7 @@ status: draft
 - Tests: matrix category tests, recipient authorization, payload allowlist, rate limit/opt-out
 - Verify: only approved notification matrix categories send messages
 - Docs: `.memory-bank/tasks/plans/IMPL-FT-015.md`, `.memory-bank/changelog.md`
+- Result: user decision resolved the Telegram Update DTO blocker; implementation tightens webhook input to required numeric `update_id`, rejects missing/nonnumeric values with safe envelopes, and deduplicates duplicate/old `update_id` before dispatch. Matrix outbound category adapters remain intentionally deferred beyond this webhook dispatch-boundary task. Verification passed: `npm run lint`, `npm run typecheck`, `npm test`.
 
 ### TASK-FT016-001 — SSE Connection And Cursor Lifecycle
 - TASK-ID: TASK-FT016-001

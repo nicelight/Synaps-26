@@ -12,12 +12,25 @@ export interface TelegramWebhookRequest {
   readonly body: unknown;
   readonly config: TelegramWebhookConfig;
   readonly traceId?: string;
+  readonly deduplicator?: TelegramUpdateDeduplicator;
+  readonly dispatcher?: TelegramUpdateDispatcher;
 }
 
 export interface TelegramWebhookResponse {
   readonly ok: true;
-  readonly accepted_update_id: number | null;
+  readonly accepted_update_id: number;
 }
+
+export interface TelegramWebhookUpdate {
+  readonly update_id: number;
+  readonly payload: Record<string, unknown>;
+}
+
+export interface TelegramUpdateDeduplicator {
+  markDispatchable(updateId: number): boolean;
+}
+
+export type TelegramUpdateDispatcher = (update: TelegramWebhookUpdate) => void;
 
 export interface ErrorEnvelope {
   readonly error: {
@@ -33,6 +46,7 @@ export type TelegramWebhookHandlerResult =
   | { readonly status: 400 | 401 | 500; readonly body: ErrorEnvelope };
 
 const secretHeaderName = "x-telegram-bot-api-secret-token";
+const defaultTelegramUpdateDeduplicator = createInMemoryTelegramUpdateDeduplicator();
 
 export function handleTelegramWebhookRequest(request: TelegramWebhookRequest): TelegramWebhookHandlerResult {
   if (!isValidWebhookSecret(request.headers, request.config.webhookSecret)) {
@@ -44,30 +58,52 @@ export function handleTelegramWebhookRequest(request: TelegramWebhookRequest): T
     return errorResult(400, "TELEGRAM_WEBHOOK_INVALID", "Invalid webhook payload", request.traceId);
   }
 
+  const deduplicator = request.deduplicator ?? defaultTelegramUpdateDeduplicator;
+  const shouldDispatch = deduplicator.markDispatchable(parsed.update.update_id);
+  if (shouldDispatch) {
+    const dispatch = request.dispatcher ?? noopTelegramUpdateDispatcher;
+    dispatch(parsed.update);
+  }
+
   return {
     status: 200,
     body: {
       ok: true,
-      accepted_update_id: parsed.updateId
+      accepted_update_id: parsed.update.update_id
     }
   };
 }
 
-export function parseTelegramWebhookUpdate(body: unknown): { readonly ok: true; readonly updateId: number | null } | { readonly ok: false } {
+export function parseTelegramWebhookUpdate(body: unknown): { readonly ok: true; readonly update: TelegramWebhookUpdate } | { readonly ok: false } {
   if (!isPlainObject(body)) {
     return { ok: false };
   }
 
-  const updateId = body.update_id;
-  if (updateId === undefined) {
-    return { ok: true, updateId: null };
+  if (!Object.hasOwn(body, "update_id")) {
+    return { ok: false };
   }
 
+  const updateId = body.update_id;
   if (typeof updateId !== "number" || !Number.isSafeInteger(updateId) || updateId < 0) {
     return { ok: false };
   }
 
-  return { ok: true, updateId };
+  return { ok: true, update: { update_id: updateId, payload: body } };
+}
+
+export function createInMemoryTelegramUpdateDeduplicator(): TelegramUpdateDeduplicator {
+  let highestProcessedUpdateId: number | null = null;
+
+  return {
+    markDispatchable(updateId: number): boolean {
+      if (highestProcessedUpdateId !== null && updateId <= highestProcessedUpdateId) {
+        return false;
+      }
+
+      highestProcessedUpdateId = updateId;
+      return true;
+    }
+  };
 }
 
 export function isValidWebhookSecret(headers: TelegramWebhookRequest["headers"], expectedSecret: string | null): boolean {
@@ -114,6 +150,10 @@ function errorResult(status: 400 | 401 | 500, code: string, message: string, tra
   };
 }
 
+function noopTelegramUpdateDispatcher(_update: TelegramWebhookUpdate): void {
+  // TASK-FT015-002 establishes the safe dispatch boundary; outbound Telegram API wiring stays out of scope.
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
 }

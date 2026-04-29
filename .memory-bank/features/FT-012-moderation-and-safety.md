@@ -29,7 +29,7 @@ source_of_truth:
 
 ## Verification Targets
 - Endpoint map: `/reports`, `/blocks`, `/admin/reports/*`, `/admin/reports/{report_id}/context-chats`.
-- Related admin endpoint: `/admin/chat-search/cases/{case_id}?grant_id&...` is allowed only under approved case/grant scope, retention and audit rules.
+- Related admin endpoint: `/admin/chat-search?reason_code&q&...` is allowed for admins under approved reason/query/context/redaction/audit rules; moderator read remains report/case-grant-only.
 - Errors: `REPORT_DESCRIPTION_REQUIRED`, `BLOCK_SELF_FORBIDDEN`, `MODERATOR_ONLY`.
 
 ## Test Strategy Pointers

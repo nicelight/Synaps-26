@@ -40,3 +40,10 @@ export {
   type SendCongressMessageRequest,
   type SendCongressMessageResult
 } from "./application/congress-message-command.js";
+
+export {
+  createCongressAdminChatSearchRepository,
+  createCongressModerationContextMessagesAdapter,
+  toAdminChatSearchCongressMessageRecord,
+  type CongressOperationalMessageRecord
+} from "./infrastructure/congress-operational-access-adapter.js";

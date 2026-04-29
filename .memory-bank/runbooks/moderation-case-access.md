@@ -5,17 +5,17 @@ status: active
 # Moderation Case Access Runbook
 
 ## Purpose
-- Define the only approved MVP path for moderator/admin access to private or semi-private chat content.
-- Preserve the privacy default from [.memory-bank/contracts/security-and-platform.md](../contracts/security-and-platform.md): no broad staff browsing and no full-history search without a bounded case grant.
+- Define the approved MVP paths for moderator/admin access to private or semi-private chat content.
+- Preserve the privacy default from [.memory-bank/contracts/security-and-platform.md](../contracts/security-and-platform.md): moderator access stays report/case-grant-bound, while admin chat search/read is allowed only through the audited constrained search surface.
 
 ## Triggers
 - Moderator needs chat, whisper or report context for an open report.
-- Super admin needs a bounded compliance/export search for safety, legal or abuse investigation.
+- Admin needs retained chat search/read for safety investigation, user support, abuse prevention, legal request or system debugging.
 - Super admin needs break-glass access for imminent safety or platform-integrity risk.
 
 ## Non-Triggers
-- Curiosity, quality review, product analytics or debugging without a named case.
-- Searching all retained messages by free text without a case/report scope.
+- Curiosity, quality review, product analytics or debugging that is not covered by an admin `system_debug` reason or a named case.
+- Moderator searching retained messages by free text without a case/report scope.
 - Inspecting a whisper by arbitrary `whisper_id` without a grant.
 
 ## Required Record
@@ -33,7 +33,7 @@ status: active
 | Grant type | Allowed actor | Max TTL | Allowed scope |
 |---|---|---:|---|
 | Report context | moderator report reviewer, admin | `24 hours` and not beyond report resolution plus `24 hours` | conversations where reporter participates, reported message/conversation, or target conversation attached to report |
-| Compliance/export case | super admin or role admin with explicit permission | `7 days` | named safety/legal/abuse case with bounded conversation ids, participants, search text or message ids |
+| Admin chat search/read | admin | query-scoped | retained `glade`, `whisper`, `district` and `congress` text history, constrained by allowlisted reason, required non-empty query, retention, redaction, max `20` matches and `10` before/`10` after context |
 | Break-glass | super admin | `4 hours` | minimal bounded target scope for imminent risk |
 
 ## Scope Rules
@@ -48,6 +48,7 @@ status: active
 - Forbidden fields: raw `verified_location`, raw Telegram auth/init data, session tokens, provider secrets, unrelated account data, unrelated private chats and internal moderation notes outside the case.
 - Expired media body/URL is never returned; show only media type, expired marker and timestamp if relevant.
 - Location-linked context must use display-location or decision outcomes only unless an exact-location staff grant separately exists.
+- Admin chat search audit records must not contain raw query text, query hashes, message bodies, text excerpts, media content or returned context content.
 
 ## Procedure
 1. Confirm the actor role and requested grant type.
@@ -59,24 +60,33 @@ status: active
 7. Close or expire the grant when the case is resolved or TTL elapses.
 8. For break-glass, record second super-admin review within `24 hours`.
 
+## Admin Chat Search Procedure
+1. Confirm actor has admin permission.
+2. Confirm `reason_code` is one of `safety_investigation`, `user_support`, `abuse_prevention`, `legal_request` or `system_debug`; `legal_request` is available to all admins.
+3. Reject missing or empty `q`; matching is case-insensitive.
+4. Search retained `glade`, `whisper`, `district` and `congress` text only; respect retention and active holds.
+5. Return at most `20` matching messages and at most `10` messages before plus `10` messages after each match in the same conversation.
+6. Apply sensitive redaction before response serialization.
+7. Write mandatory audit metadata for query and content view without raw query, query hash, message body, text excerpt, media content or returned context content.
+
 ## Rules
-- Deny access without open case or break-glass record.
+- Deny moderator access without an open report/case grant or break-glass record.
 - Do not expose raw exact location or unrelated private chats.
 - Every access creates audit event before or in the same transaction as content retrieval record.
 - Break-glass cases require super-admin review after use.
 - Realtime or outbox-adapted staff delivery of glade content must use a distinct case-scoped admin topic with `case_id`, `grant_id`, actor role, scope and expiry evidence; normal `glade:{chat_id}` topics are only for participants or normal visibility rules.
 
 ## `/admin/chat-search` Decision
-- Broad `/admin/chat-search?q=...` across all retained chat history remains blocked for MVP.
-- A case-scoped `/admin/chat-search` may be implemented only if it requires `case_id` or `report_id`, validates grant scope, applies retention and redaction, and audits every query/view.
-- Moderator report search can only search conversations tied to the report context grant.
-- Compliance/export search requires super-admin or explicitly delegated role-admin permission and cannot be reused as normal moderation browsing.
+- Admin can search/read all retained chat types: `glade`, `whisper`, `district` and `congress`.
+- Admin chat search requires allowlisted reason (`safety_investigation`, `user_support`, `abuse_prevention`, `legal_request`, `system_debug`), required non-empty case-insensitive query, max `20` matches, `10` before/`10` after context, sensitive redaction and mandatory audit without raw query/hash/content.
+- `legal_request` is available to all admins.
+- Moderator report search/read can only access conversations tied to the report/case grant.
 
 ## Implemented MVP Surface
 - `TASK-FT012-003` implements report-context message retrieval for `GET /admin/reports/{report_id}/context-chats/{grant_id}/messages` at the application/presentation boundary.
 - The endpoint is limited to a concrete `conversation_type` and `conversation_id` already present in an active `moderation_case_grants` report-context grant.
 - Retrieval revalidates actor account, current role, report status, grant TTL, conversation scope and grant time window before returning safe message DTOs.
-- Broad `/admin/chat-search` and participant-only wildcard retrieval remain unimplemented and blocked by this runbook.
+- Broad moderator browsing and participant-only wildcard retrieval remain blocked by this runbook.
 
 ## Verification Checklist
 - Grant cannot be created without actor, role, reason, case/report id, target scope, time window and expiry.

@@ -15,6 +15,8 @@ status: draft
 ## Steps
 - Close notification matrix.
 - Implement webhook secret validation.
+- Implement Telegram Update DTO validation requiring numeric `update_id`.
+- Deduplicate duplicate/old Telegram `update_id` values before dispatch and ACK them without duplicate dispatch.
 - Implement outbound dispatch for approved categories only.
 
 ## Expected Touched Files
@@ -23,11 +25,13 @@ status: draft
 - `tests/**`
 
 ## Tests
-- Webhook secret validation and notification matrix contract tests.
+- Webhook secret validation, required numeric `update_id`, duplicate/old `update_id` ACK without duplicate dispatch and notification matrix contract tests.
 
 ## Quality Gates
 - `npm run lint`, `npm run typecheck`, `npm test`.
 
 ## UAT Steps
 - Invalid webhook secret is rejected.
+- Missing/nonnumeric Telegram `update_id` is rejected with a safe public error.
+- Duplicate/old Telegram `update_id` is acknowledged without duplicate dispatch.
 - Only matrix-approved categories send notifications.

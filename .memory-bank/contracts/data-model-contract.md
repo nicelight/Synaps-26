@@ -24,7 +24,7 @@ source_of_truth:
 | CharacterLocation, LocationReportRecent, LocationAnomalyEvent, CharacterTrustState | `map-presence` | exact data is sensitive |
 | City, GeoZone, District, Spot | `geo-zones-and-spots` | DistrictChat reads district containment, does not own geometry |
 | GladeChat, GladeChatParticipant, ChatMessage(glade) | `glade-chat` | ChatMessage storage may be shared infrastructure but ownership is by chat type |
-| WhisperChat, ChatMessage(whisper) | `whisper-chat` | case-bound moderation access only |
+| WhisperChat, ChatMessage(whisper) | `whisper-chat` | admin search/read through approved chat search; moderator access remains case-bound only |
 | DistrictChat, ChatMessage(district) | `district-chat` | persistent district history |
 | Friendship, FriendshipProgress | `friendship` | family reads established graph |
 | Family, FamilyMember, FamilyElder | `family-foundation` | governance reads council composition |

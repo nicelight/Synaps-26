@@ -12,7 +12,7 @@ source_of_truth:
 ## Use Cases
 - User starts one-to-one private whisper with another character in glade.
 - Participant sends messages and ends whisper.
-- Moderator can inspect whisper only under operational access.
+- Admin can search/read retained whisper content through approved admin chat search; moderator can inspect whisper only through a report/case grant or break-glass.
 
 ## Acceptance Criteria
 - Whisper is only between two characters.
@@ -24,7 +24,7 @@ source_of_truth:
 ## Edge Cases & Failure Modes
 - Target is not in glade: whisper creation fails.
 - Existing active whisper blocks a second one.
-- Moderator access must be auditable.
+- Admin search/read and moderator case access must be auditable with sensitive redaction; audit must not store raw query/hash/content.
 
 ## Verification Targets
 - Endpoint map: `/whispers`, `/whispers/{whisper_id}/messages`, `/whispers/{whisper_id}/end`.

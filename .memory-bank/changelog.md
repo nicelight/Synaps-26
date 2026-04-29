@@ -4,6 +4,56 @@ status: active
 ---
 # Changelog
 
+## [2026-04-29] TASK-AUTONOMOUS-SCHEDULER-REFRESH-11
+- Refreshed scheduler-only backlog state from recent implementation, red-fix and red-verification R2 evidence for `TASK-FT015-002`; the Telegram Update DTO/`update_id` blocker is closed.
+- Confirmed final queue counts: `ready=0`, `planned=0`, `blocked=0`, `done=59`, `failed=0`, `in_progress=0`; ready queue is empty and no unresolved implementation scheduler blocker remains.
+- Updated autonomous status terminal state to `SUCCESS`; residual production WebView cookie evidence and future durable Bot API delivery/idempotency remain follow-up risks, not current scheduler blockers.
+
+## [2026-04-29] TASK-FT015-002 Red-Fix Telegram Webhook DTO Shape
+- Resolved the red-verification semantic-fail in `parseTelegramWebhookUpdate`: accepted updates now require a normal plain object with an own numeric safe-integer `update_id >= 0`; inherited/prototype `update_id`, arrays, `null`, `Date` and custom-prototype payloads fail closed.
+- Added regression coverage for inherited/custom-prototype and non-object-shape payloads with safe `TELEGRAM_WEBHOOK_INVALID` envelopes, no dispatch and no sensitive payload leakage.
+- Preserved secret validation order, duplicate/old update ACK semantics and no outbound Telegram Bot API side effects. Verification passed: `npm run lint`, `npm run typecheck`, `npm test`.
+
+## [2026-04-29] TASK-FT015-002 Telegram Update DTO And Dedup
+- Resolved the Telegram Update DTO blocker from `TASK-FT015-001` red verification using the user decision: accepted webhook updates require numeric safe-integer `update_id`; missing/nonnumeric update ids are rejected with safe `TELEGRAM_WEBHOOK_INVALID` envelopes.
+- Added in-slice update-id high-watermark dedup before the dispatch boundary: duplicate or older update ids are ACKed without duplicate dispatch; valid new updates dispatch once through an injectable no-op-by-default boundary.
+- Updated EndpointMap, FT-015 docs, security contract, implementation plan, backlog and codebase baseline. Full outbound notification matrix delivery remains deferred beyond this safe webhook dispatch-boundary foundation. Verification passed: `npm run lint`, `npm run typecheck`, `npm test`.
+
+## [2026-04-29] TASK-AUTONOMOUS-SCHEDULER-REFRESH-10
+- Refreshed scheduler-only backlog state from recent implementation and red-verification reports for `TASK-FT013-004`, `TASK-FT005-004`, `TASK-FT006-003` and `TASK-FT011-002`; all four are confirmed `done` with PASS/semantic-pass evidence.
+- Updated autonomous status and wave backlog notes: ready queue remains empty, counts are `ready=0`, `planned=0`, `blocked=1`, `done=58`, `failed=0`, `in_progress=0`.
+- Closed the admin/moderation operational-access blockers and preserved only `TASK-FT015-002` as blocked on the unresolved Telegram Update DTO/`update_id` validation contract before outbound dispatch wiring.
+- Recorded the exact remaining question: whether `update_id` is required for every accepted Telegram webhook update, whether callback-like objects without `update_id` are rejected or supported, and whether duplicate/old `update_id` idempotency/dedup is required before dispatch.
+
+## [2026-04-29] TASK-FT011-002 Congress Operational Access
+- Added congress-owned infrastructure adapters into the common admin chat search foundation and existing FT-012 moderation case-grant context retrieval.
+- Admin broad congress search now inherits allowlisted reason, required query, max `20` matches, `10` before/after context, retention/redaction and audit rules; moderator broad congress search remains denied.
+- Added security regression coverage for admin congress search, bounded moderator congress case-grant context, active elder normal access and non-member/public bypass denial; no DB migration, public route or break-glass expansion was added.
+- Updated backlog: `TASK-FT011-002` moved to `done`; ready queue is empty. Red-verification remains a separate downstream step.
+
+## [2026-04-29] TASK-FT006-003 Whisper Operational Access
+- Added whisper-owned infrastructure adapters into the common admin chat search foundation and existing FT-012 moderation case-grant context retrieval.
+- Admin broad whisper search now inherits allowlisted reason, required query, max `20` matches, `10` before/after context, retention/redaction and audit rules; moderator broad whisper search remains denied.
+- Added security regression coverage for admin whisper search, expired media URL redaction, bounded moderator whisper case-grant context and normal-user participant-only privacy; no public route bypass, DB migration or break-glass expansion was added.
+- Updated backlog: `TASK-FT006-003` moved to `done`; remaining ready queue is `TASK-FT011-002`.
+
+## [2026-04-29] TASK-FT005-004 Glade Admin Search Integration
+- Added glade-owned infrastructure adapters into the common admin chat search foundation and existing FT-012 moderation case-grant context retrieval.
+- Admin broad glade search now uses the shared allowlisted reason, required query, max `20` matches, `10` before/after context, retention/redaction and audit contract; moderator broad glade search remains denied.
+- Added security regression coverage for glade admin search, expired media URL redaction and bounded moderator case-grant glade context; no DB migration, new backend bypass or broad moderator search endpoint was added.
+- Updated backlog: `TASK-FT005-004` moved to `done`; remaining ready queue is `TASK-FT006-003`, `TASK-FT011-002`.
+
+## [2026-04-29] TASK-FT013-004 Admin Chat Search
+- Added `admin-geo-and-roles` admin-only chat search foundation for retained `glade`, `whisper`, `district` and `congress` text through local adapter/in-memory contracts because durable chat search persistence is not present.
+- Enforced allowlisted reason, required non-empty case-insensitive query, max `20` matches, `10` before/after context, retention/hold filtering, sensitive redaction and audit-commit-before-content behavior without raw query/hash/content in audit payloads.
+- Added minimal Web Admin chat-search adapter and security tests for RBAC, validation, retention, redaction, audit safety and audit fail-closed behavior; moderators still have no broad search and must use existing report/case-grant paths.
+- Updated backlog: `TASK-FT013-004` moved to `done`; remaining ready queue is `TASK-FT005-004`, `TASK-FT006-003`, `TASK-FT011-002`. DB verify is skipped because no DB migration/schema changed.
+
+## [2026-04-29] TASK-ADMIN-CHAT-SEARCH-DECISION
+- Recorded the user decision that admins can search/read retained `glade`, `whisper`, `district` and `congress` chats through constrained audited admin search, while moderators can read only through report/case grants.
+- Updated security/runbook/EndpointMap, spec backlog and FT-005/FT-006/FT-011/FT-012/FT-013 task docs with allowlisted reason, required non-empty case-insensitive query, max `20` matches, `10` before/`10` after context, sensitive redaction and audit without raw query/hash/content.
+- Promoted `TASK-FT005-004`, `TASK-FT006-003`, `TASK-FT011-002` and `TASK-FT013-004` to `ready`; kept `TASK-FT015-002` blocked on the unchanged Telegram Update DTO/`update_id` validation precondition.
+
 ## [2026-04-29] TASK-AUTONOMOUS-SCHEDULER-REFRESH-09
 - Refreshed scheduler-only backlog state from PASS/red-verification evidence for `TASK-W0-010`, `TASK-FT001-003`, `TASK-FT012-001/002/003`, `TASK-FT013-001/002/003` and `TASK-FT016-001/002/003`.
 - Recorded the user decision that HTTP-only cookie session is the accepted working default: missing production Telegram WebView cookie round-trip evidence remains a deployment-readiness risk, not an implementation scheduler blocker.

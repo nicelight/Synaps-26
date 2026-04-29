@@ -79,3 +79,10 @@ export {
   type GladeChatAccessRecord,
   type QueryGladeChatAccessResult
 } from "./application/glade-access-query.js";
+
+export {
+  createGladeAdminChatSearchRepository,
+  createGladeModerationContextMessagesAdapter,
+  toAdminChatSearchGladeMessageRecord,
+  type GladeAdminSearchMessageRecord
+} from "./infrastructure/glade-admin-search-adapter.js";

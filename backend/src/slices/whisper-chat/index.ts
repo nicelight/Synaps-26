@@ -16,3 +16,10 @@ export {
   type StartWhisperResult,
   type WhisperParticipantActivityRepository
 } from "./application/start-whisper.js";
+
+export {
+  createWhisperAdminChatSearchRepository,
+  createWhisperModerationContextMessagesAdapter,
+  toAdminChatSearchWhisperMessageRecord,
+  type WhisperOperationalMessageRecord
+} from "./infrastructure/whisper-operational-access-adapter.js";

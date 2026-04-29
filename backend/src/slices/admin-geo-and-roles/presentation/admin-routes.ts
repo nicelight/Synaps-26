@@ -21,6 +21,14 @@ import {
   AdminGeoLocationsError,
   type AdminGeoLocationsRepository
 } from "../application/admin-geo-locations.js";
+import {
+  searchAdminChatMessages,
+  AdminChatSearchError,
+  type AdminChatSearchAuditEventDraft,
+  type AdminChatSearchConversationType,
+  type AdminChatSearchRepository,
+  type AdminChatSearchResponse
+} from "../application/admin-chat-search.js";
 
 export const adminGeoAndRolesRoutes = {
   updateAccountRoles: { method: "PATCH", path: "/api/v1/admin/accounts/{account_id}/roles", auth: "admin", operationId: true },
@@ -35,7 +43,8 @@ export const adminGeoAndRolesRoutes = {
   createSpot: { method: "POST", path: "/api/v1/admin/geo/spots", auth: "admin", operationId: true },
   updateSpot: { method: "PATCH", path: "/api/v1/admin/geo/spots/{spot_id}", auth: "admin", operationId: true },
   disableSpot: { method: "POST", path: "/api/v1/admin/geo/spots/{spot_id}/disable", auth: "admin", operationId: true },
-  listLocations: { method: "GET", path: "/api/v1/admin/geo/locations", auth: "admin/moderator", operationId: false }
+  listLocations: { method: "GET", path: "/api/v1/admin/geo/locations", auth: "admin/moderator", operationId: false },
+  chatSearch: { method: "GET", path: "/api/v1/admin/chat-search", auth: "admin", operationId: false }
 } as const;
 
 export interface ErrorEnvelope {
@@ -44,6 +53,42 @@ export interface ErrorEnvelope {
 }
 
 export type HandlerResult<TBody> = { readonly status: 200 | 201; readonly body: TBody } | { readonly status: 400 | 401 | 403 | 404 | 409; readonly body: ErrorEnvelope };
+
+export async function handleAdminChatSearchRequest(request: {
+  readonly actor?: SessionRbacContext | null;
+  readonly query: {
+    readonly reason_code?: string | null;
+    readonly q?: string | null;
+    readonly chat_type?: AdminChatSearchConversationType | readonly AdminChatSearchConversationType[] | null;
+    readonly from?: string | null;
+    readonly to?: string | null;
+  };
+  readonly repository: AdminChatSearchRepository;
+  readonly commitAuditEvents: (drafts: readonly AdminChatSearchAuditEventDraft[]) => void | Promise<void>;
+  readonly now?: Date;
+  readonly traceId?: string;
+}): Promise<HandlerResult<AdminChatSearchResponse>> {
+  try {
+    const traceId = request.traceId ?? "admin-chat-search";
+    const result = await searchAdminChatMessages({
+      actor: request.actor ?? null,
+      query: {
+        reason_code: request.query.reason_code ?? null,
+        q: request.query.q ?? null,
+        chat_type: request.query.chat_type ?? null,
+        from: request.query.from ? parseQueryDate(request.query.from) : null,
+        to: request.query.to ? parseQueryDate(request.query.to) : null
+      },
+      repository: request.repository,
+      now: request.now ?? new Date(),
+      traceId
+    });
+    await request.commitAuditEvents(result.auditEventDrafts);
+    return { status: 200, body: result.response };
+  } catch (error) {
+    return adminErrorResult(error, request.traceId ?? "admin-chat-search");
+  }
+}
 
 export async function handleAdminCityMutationRequest(request: {
   readonly actor?: SessionRbacContext | null;
@@ -180,7 +225,7 @@ export async function handleAdminSetCharacterEnlightenedRequest(request: {
 }
 
 function adminErrorResult(error: unknown, traceId: string): HandlerResult<never> {
-  if (error instanceof AdminCommandError || error instanceof AdminGeoLocationsError || error instanceof GeoZoneDomainError || error instanceof RbacError) {
+  if (error instanceof AdminCommandError || error instanceof AdminGeoLocationsError || error instanceof AdminChatSearchError || error instanceof GeoZoneDomainError || error instanceof RbacError) {
     return { status: statusForCode(error.code), body: errorEnvelope(error.code, error.message, traceId) };
   }
   return { status: 400, body: errorEnvelope("ADMIN_REQUEST_INVALID", "Admin request is invalid.", traceId) };
@@ -201,4 +246,12 @@ function statusForCode(code: string): 400 | 401 | 403 | 404 | 409 {
 
 function errorEnvelope(code: string, message: string, traceId: string): ErrorEnvelope {
   return { error: { code, message, details: {} }, trace_id: traceId };
+}
+
+function parseQueryDate(value: string): Date {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) {
+    throw new AdminChatSearchError("ADMIN_CHAT_SEARCH_TIME_WINDOW_INVALID", "Admin chat search time window is invalid.");
+  }
+  return date;
 }

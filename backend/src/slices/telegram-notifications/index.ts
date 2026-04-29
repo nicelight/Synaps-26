@@ -1,4 +1,5 @@
 export {
+  createInMemoryTelegramUpdateDeduplicator,
   handleTelegramWebhookRequest,
   isValidWebhookSecret,
   parseTelegramWebhookUpdate,
@@ -6,5 +7,8 @@ export {
   type ErrorEnvelope,
   type TelegramWebhookHandlerResult,
   type TelegramWebhookRequest,
-  type TelegramWebhookResponse
+  type TelegramWebhookResponse,
+  type TelegramWebhookUpdate,
+  type TelegramUpdateDeduplicator,
+  type TelegramUpdateDispatcher
 } from "./presentation/webhook.js";

@@ -604,9 +604,9 @@ FAMILY_MEMBERSHIP_REQUIRED
 | GET | `/admin/reports/{report_id}` | moderator/admin | `ReportDetailsResponse` |
 | GET | `/admin/reports/{report_id}/context-chats` | moderator/admin | `ReportContextChatsResponse` |
 | GET | `/admin/reports/{report_id}/context-chats/{grant_id}/messages?conversation_type&conversation_id&cursor` | moderator/admin with active grant | `AdminCaseChatMessagesResponse` |
-| GET | `/admin/chat-search/cases/{case_id}?grant_id&reason_code&conversation_type&conversation_id&participant_id&from&to&q` | role_admin/super_admin with active grant | `AdminChatSearchResponse` |
+| GET | `/admin/chat-search?reason_code&q&chat_type&from&to` | admin | `AdminChatSearchResponse` |
 
-`/admin/chat-search` is intentionally case/grant-scoped in MVP: requests must include `case_id` or `report_id`, `grant_id`, `reason_code`, bounded conversation/participant scope and time window. Broad unscoped free-text search remains blocked.
+`/admin/chat-search` searches retained `glade`, `whisper`, `district` and `congress` text history for admins. Requests must include allowlisted `reason_code` (`safety_investigation`, `user_support`, `abuse_prevention`, `legal_request`, `system_debug`) and non-empty `q`; matching is case-insensitive, max `20` matches are returned, and each match includes at most `10` messages before plus `10` after in the same conversation. DTOs must apply sensitive redaction. Audit is mandatory and must not store raw query text, query hash, message bodies, text excerpts, media content or returned context content. Moderator read/search remains available only through report/case grant endpoints such as `/admin/reports/{report_id}/context-chats/{grant_id}/messages`.
 
 ### Events
 
@@ -679,6 +679,8 @@ MINI_GAME_PARTICIPANT_REQUIRED
 | --- | --- | --- | --- | --- | --- |
 | POST | `/telegram/webhook` | Telegram secret | no | `TelegramWebhookRequest` | `TelegramWebhookResponse` |
 
+`TelegramWebhookRequest` accepts only Telegram update objects with required numeric safe-integer `update_id >= 0`. Missing, nonnumeric or invalid `update_id` returns `TELEGRAM_WEBHOOK_INVALID` with the common public-safe error envelope. Duplicate or older already processed `update_id` values are acknowledged idempotently and do not dispatch again.
+
 ### Internal notification categories
 
 ```text
@@ -733,7 +735,7 @@ REALTIME_VIEWPORT_INVALID
 
 1. Exact JSON schema for every DTO.
 2. Exact serializer JSON schemas for SSE payloads remain open; initial event groups, payload allowlists and topic authorization are defined by `.memory-bank/contracts/security-and-platform.md` as `EventPayloadSpec` rows.
-3. Exact chat search indexes and admin search UX.
+3. Exact chat search indexes and admin search UX; admin search policy is closed by `.memory-bank/contracts/security-and-platform.md` and `.memory-bank/runbooks/moderation-case-access.md`.
 4. Exact Telegram notification list is closed for MVP by `.memory-bank/features/FT-015-telegram-notifications.md`; future expansion requires a spec update.
 5. Exact Telegram/WebView behavior for background location.
 6. Exact retention behavior for text history after user-visible chat deletion.

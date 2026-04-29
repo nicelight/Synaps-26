@@ -10,7 +10,7 @@ source_of_truth:
 
 ## Use Cases
 - Active family elder reads and writes congress messages.
-- Admin/moderator access to congress history is not a direct user-flow guarantee; it is allowed only through the unresolved operational chat-access spec.
+- Admin can search/read retained congress history through approved admin chat search; moderator access is allowed only through report/case grant or break-glass.
 - User can use congress alongside district and local chat modes.
 
 ## Acceptance Criteria
@@ -21,7 +21,7 @@ source_of_truth:
 
 ## Edge Cases & Failure Modes
 - Member leaves family or loses active elder status: congress access is revoked.
-- Admin/moderator access must follow the confirmed operational chat-access rules before implementation.
+- Admin/moderator access must follow the confirmed operational chat-access rules: admin search/read with allowlisted reason/query/context/redaction/audit, moderator read only via report/case grant.
 
 ## Verification Targets
 - Endpoint map: `/families/{family_id}/congress/messages`.

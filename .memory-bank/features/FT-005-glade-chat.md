@@ -24,7 +24,7 @@ source_of_truth:
 - First `5` participants after initiator become guards.
 - Inactivity for `5` minutes starts close prompt; no answer for `1` minute closes conversation.
 - Media messages expire from chat and server after `5` minutes.
-- Text history must be stored so admin search can be specified safely; implementation is blocked until admin search scope, retention and audit rules are defined in contracts.
+- Text history must be stored so admin search/read can return retained glade content under the approved reason, query, redaction, context and audit rules.
 
 ## Edge Cases & Failure Modes
 - User outside all participant glades cannot read until retained-access applies.
@@ -33,7 +33,7 @@ source_of_truth:
 
 ## Verification Targets
 - Endpoint map: `/glade-chats`, `/glade-chats/{chat_id}/messages`, `/glade-chats/{chat_id}/pin`, `/media/chat-images`.
-- Related admin endpoint: `/admin/chat-search/cases/{case_id}?grant_id&...` requires [.memory-bank/contracts/security-and-platform.md](../contracts/security-and-platform.md): scope, retention, redaction and audit rules.
+- Related admin endpoint: `/admin/chat-search?reason_code&q&...` requires [.memory-bank/contracts/security-and-platform.md](../contracts/security-and-platform.md): allowlisted reason, required query, max `20` matches, `10` before/`10` after context, retention, redaction and audit rules.
 - Events: `glade_chat.created`, `glade_chat.message_sent`, `glade_chat.pinned`.
 
 ## Test Strategy Pointers
