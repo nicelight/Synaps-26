@@ -1,0 +1,25 @@
+{
+  "name": "synaps-mvp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "db:verify": "npm run build && node tests/db/verify-db.mjs",
+    "lint": "node tests/lint.mjs",
+    "test:e2e": "node tests/harness/run-layer.mjs e2e",
+    "test:harness": "node tests/harness/self-test.mjs",
+    "test:integration": "node tests/harness/run-layer.mjs integration",
+    "test:security": "node --test tests/security/*.test.mjs",
+    "test:admin": "node --test tests/admin/*.test.mjs",
+    "test:unit": "node tests/harness/run-layer.mjs unit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && npm run test:harness && node --test tests/smoke.test.mjs tests/db/*.test.mjs tests/realtime/*.test.mjs && npm run test:unit && npm run test:integration && npm run test:security && npm run test:admin && npm run test:e2e"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,119 @@
+import type { TelegramWebhookConfig } from "../../../platform/config/telegram.js";
+
+export const telegramWebhookRoute = {
+  method: "POST",
+  path: "/api/v1/telegram/webhook",
+  auth: "telegram-secret",
+  operationId: false
+} as const;
+
+export interface TelegramWebhookRequest {
+  readonly headers: Record<string, string | readonly string[] | undefined>;
+  readonly body: unknown;
+  readonly config: TelegramWebhookConfig;
+  readonly traceId?: string;
+}
+
+export interface TelegramWebhookResponse {
+  readonly ok: true;
+  readonly accepted_update_id: number | null;
+}
+
+export interface ErrorEnvelope {
+  readonly error: {
+    readonly code: string;
+    readonly message: string;
+    readonly details: Record<string, never>;
+  };
+  readonly trace_id: string;
+}
+
+export type TelegramWebhookHandlerResult =
+  | { readonly status: 200; readonly body: TelegramWebhookResponse }
+  | { readonly status: 400 | 401 | 500; readonly body: ErrorEnvelope };
+
+const secretHeaderName = "x-telegram-bot-api-secret-token";
+
+export function handleTelegramWebhookRequest(request: TelegramWebhookRequest): TelegramWebhookHandlerResult {
+  if (!isValidWebhookSecret(request.headers, request.config.webhookSecret)) {
+    return errorResult(401, "TELEGRAM_WEBHOOK_UNAUTHORIZED", "Unauthorized", request.traceId);
+  }
+
+  const parsed = parseTelegramWebhookUpdate(request.body);
+  if (!parsed.ok) {
+    return errorResult(400, "TELEGRAM_WEBHOOK_INVALID", "Invalid webhook payload", request.traceId);
+  }
+
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      accepted_update_id: parsed.updateId
+    }
+  };
+}
+
+export function parseTelegramWebhookUpdate(body: unknown): { readonly ok: true; readonly updateId: number | null } | { readonly ok: false } {
+  if (!isPlainObject(body)) {
+    return { ok: false };
+  }
+
+  const updateId = body.update_id;
+  if (updateId === undefined) {
+    return { ok: true, updateId: null };
+  }
+
+  if (typeof updateId !== "number" || !Number.isSafeInteger(updateId) || updateId < 0) {
+    return { ok: false };
+  }
+
+  return { ok: true, updateId };
+}
+
+export function isValidWebhookSecret(headers: TelegramWebhookRequest["headers"], expectedSecret: string | null): boolean {
+  if (!expectedSecret) {
+    return false;
+  }
+
+  const providedSecret = getHeader(headers, secretHeaderName);
+  if (!providedSecret) {
+    return false;
+  }
+
+  return timingSafeHashEqual(providedSecret, expectedSecret);
+}
+
+function getHeader(headers: TelegramWebhookRequest["headers"], name: string): string | null {
+  const directValue = Object.entries(headers).find(([headerName]) => headerName.toLowerCase() === name)?.[1];
+  const value = Array.isArray(directValue) ? directValue[0] : directValue;
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function timingSafeHashEqual(left: string, right: string): boolean {
+  const maxLength = Math.max(left.length, right.length);
+  let diff = left.length ^ right.length;
+
+  for (let index = 0; index < maxLength; index += 1) {
+    diff |= (left.charCodeAt(index) || 0) ^ (right.charCodeAt(index) || 0);
+  }
+
+  return diff === 0;
+}
+
+function errorResult(status: 400 | 401 | 500, code: string, message: string, traceId = "telegram-webhook"): TelegramWebhookHandlerResult {
+  return {
+    status,
+    body: {
+      error: {
+        code,
+        message,
+        details: {}
+      },
+      trace_id: traceId
+    }
+  };
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
