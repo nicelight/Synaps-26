@@ -10,7 +10,8 @@ test("status topics route contract returns MVP topics and preset DTOs", () => {
   assert.deepEqual(backend.statusTopicsRoute, {
     method: "GET",
     path: "/api/v1/status-topics",
-    auth: "character"
+    auth: "character",
+    operationId: false
   });
 
   const response = backend.buildStatusTopicsResponse();

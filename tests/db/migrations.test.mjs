@@ -19,7 +19,9 @@ test("migration discovery is deterministic and ordered", () => {
     "0007_family_foundation",
     "0008_family_governance",
     "0009_congress_chat",
-    "0010_moderation_and_safety"
+    "0010_moderation_and_safety",
+    "0011_platform_audit_events",
+    "0012_platform_durable_runtime_stores"
   ]);
   assert.equal(ordered[0].owningSlices.includes("platform"), true);
   assert.equal(ordered[1].owningSlices.includes("account-and-character-onboarding"), true);
@@ -32,9 +34,12 @@ test("migration discovery is deterministic and ordered", () => {
   assert.equal(ordered[7].owningSlices.includes("family-governance"), true);
   assert.equal(ordered[8].owningSlices.includes("congress-chat"), true);
   assert.equal(ordered[9].owningSlices.includes("moderation-and-safety"), true);
+  assert.equal(ordered[10].owningSlices.includes("platform"), true);
+  assert.equal(ordered[11].owningSlices.includes("platform"), true);
+  assert.equal(ordered[11].owningSlices.includes("telegram-notifications"), true);
 });
 
-test("migration up/down smoke includes platform onboarding status geo district chat mini-game and family tables", () => {
+test("migration up/down smoke includes platform onboarding status geo district chat mini-game family and audit tables", () => {
   const up = backend.migrationSqlPlan("up").join(";\n");
   const down = backend.migrationSqlPlan("down").join(";\n");
 
@@ -43,6 +48,17 @@ test("migration up/down smoke includes platform onboarding status geo district c
   assert.match(up, /CREATE TABLE IF NOT EXISTS schema_migrations/);
   assert.match(up, /CREATE TABLE IF NOT EXISTS operation_log/);
   assert.match(up, /CREATE TABLE IF NOT EXISTS outbox_events/);
+  assert.match(up, /CREATE TABLE IF NOT EXISTS audit_events/);
+  assert.match(up, /CREATE TABLE IF NOT EXISTS auth_sessions/);
+  assert.match(up, /CREATE TABLE IF NOT EXISTS telegram_update_dedup/);
+  assert.match(up, /highest_processed_update_id bigint NOT NULL/);
+  assert.match(up, /ALTER TABLE outbox_events ADD COLUMN IF NOT EXISTS topic_key text NULL/);
+  assert.match(up, /ALTER TABLE outbox_events ADD COLUMN IF NOT EXISTS failure_reason text NULL/);
+  assert.match(up, /actor_account_id text NOT NULL/);
+  assert.match(up, /action text NOT NULL/);
+  assert.match(up, /reason_code text NULL/);
+  assert.match(up, /metadata jsonb NOT NULL DEFAULT '\{\}'::jsonb/);
+  assert.match(up, /CHECK \(NOT \(metadata \? 'body'\)\)/);
   assert.match(up, /CREATE TABLE IF NOT EXISTS accounts/);
   assert.match(up, /CREATE TABLE IF NOT EXISTS characters/);
   assert.match(up, /CREATE TABLE IF NOT EXISTS character_skill_states/);
@@ -126,6 +142,9 @@ test("migration up/down smoke includes platform onboarding status geo district c
   assert.match(up, /WHERE family_id = NEW\.family_id\s+AND character_id = NEW\.author_character_id\s+AND state = 'active'/);
   assert.doesNotMatch(up, /reward|resource|inventory|dataset|score|gameplay_result/i);
   assert.match(down, /DROP TABLE IF EXISTS outbox_events/);
+  assert.match(down, /DROP TABLE IF EXISTS auth_sessions/);
+  assert.match(down, /DROP TABLE IF EXISTS telegram_update_dedup/);
+  assert.match(down, /ALTER TABLE outbox_events DROP COLUMN IF EXISTS topic_key/);
   assert.match(down, /DROP TABLE IF EXISTS characters/);
   assert.match(down, /DROP TABLE IF EXISTS status_presets/);
   assert.match(down, /DROP TABLE IF EXISTS district_chats/);
@@ -139,6 +158,7 @@ test("migration up/down smoke includes platform onboarding status geo district c
   assert.match(down, /DROP TABLE IF EXISTS congress_chat_messages/);
   assert.match(down, /DROP TABLE IF EXISTS congress_chats/);
   assert.match(down, /DROP TABLE IF EXISTS moderation_case_grants/);
+  assert.match(down, /DROP TABLE IF EXISTS audit_events/);
   assert.match(down, /DROP FUNCTION IF EXISTS moderation_case_grants_validate_report_scope\(\)/);
   assert.match(down, /DROP TABLE IF EXISTS character_blocks/);
   assert.match(down, /DROP TABLE IF EXISTS reports/);
@@ -169,6 +189,14 @@ test("DATABASE_URL parser validates PostgreSQL URLs and redacts credentials", ()
   assert.throws(() => backend.parseDatabaseConfig({ DATABASE_URL: "http://localhost" }), /postgres/);
 });
 
+test("package exposes production migration command", async () => {
+  const packageJson = await import("node:fs/promises")
+    .then((fs) => fs.readFile(path.join(root, "package.json"), "utf8"))
+    .then(JSON.parse);
+
+  assert.equal(packageJson.scripts["db:migrate"], "npm run build && node scripts/db-migrate.mjs");
+});
+
 test("migration transaction rolls back on failure", async () => {
   const statements = [];
   const executor = {
@@ -196,6 +224,73 @@ test("migration transaction rolls back on failure", async () => {
   );
 
   assert.deepEqual(statements, ["BEGIN", "SELECT 1", "FAIL", "ROLLBACK"]);
+});
+
+test("migration runner reads ledger and skips already-applied up migrations", async () => {
+  const statements = [];
+  const queries = [];
+  const testMigrations = [
+    {
+      id: "0001_already_applied",
+      description: "already applied",
+      owningSlices: ["platform"],
+      up: ["CREATE TABLE already_applied (id text PRIMARY KEY)"],
+      down: ["DROP TABLE already_applied"]
+    },
+    {
+      id: "0002_pending",
+      description: "pending",
+      owningSlices: ["platform"],
+      up: ["CREATE TABLE pending (id text PRIMARY KEY)"],
+      down: ["DROP TABLE pending"]
+    }
+  ];
+  const executor = {
+    async execute(sql) {
+      statements.push(sql);
+    },
+    async query(sql) {
+      queries.push(sql);
+      return [{ id: "0001_already_applied" }];
+    }
+  };
+
+  const result = await backend.runMigrations(executor, "up", testMigrations);
+
+  assert.deepEqual(queries, ["SELECT id FROM schema_migrations ORDER BY id"]);
+  assert.deepEqual(result, { applied: ["0002_pending"], skipped: ["0001_already_applied"] });
+  assert.deepEqual(statements, [
+    "BEGIN",
+    "CREATE TABLE pending (id text PRIMARY KEY)",
+    "INSERT INTO schema_migrations (id, description) VALUES ('0002_pending', 'pending') ON CONFLICT (id) DO NOTHING",
+    "COMMIT"
+  ]);
+});
+
+test("migration rerun skips all already-applied up migrations", async () => {
+  const statements = [];
+  const testMigrations = [
+    {
+      id: "0001_already_applied",
+      description: "already applied",
+      owningSlices: ["platform"],
+      up: ["CREATE TABLE already_applied (id text PRIMARY KEY)"],
+      down: ["DROP TABLE already_applied"]
+    }
+  ];
+  const executor = {
+    async execute(sql) {
+      statements.push(sql);
+    },
+    async query() {
+      return [{ id: "0001_already_applied" }];
+    }
+  };
+
+  const result = await backend.runMigrations(executor, "up", testMigrations);
+
+  assert.deepEqual(result, { applied: [], skipped: ["0001_already_applied"] });
+  assert.deepEqual(statements, []);
 });
 
 test("migration down removes ledger entry before down statements", async () => {
@@ -243,6 +338,11 @@ test("DB verification smoke checks geo subtype integrity mismatches", async () =
   assert.match(verifyDbSource, /familyFoundationSeedSql/);
   assert.match(verifyDbSource, /non-elder congress message was not rejected/);
   assert.match(verifyDbSource, /left member congress message was not rejected/);
+  assert.match(verifyDbSource, /audit event was not stored/);
+  assert.match(verifyDbSource, /unsafe audit metadata was not rejected/);
+  assert.match(verifyDbSource, /auth session was not stored/);
+  assert.match(verifyDbSource, /telegram update high-watermark regressed/);
+  assert.match(verifyDbSource, /outbox event metadata was not stored/);
   assert.match(verifyDbSource, /EXCEPTION WHEN foreign_key_violation THEN/);
   assert.match(verifyDbSource, /EXCEPTION WHEN check_violation THEN/);
 });

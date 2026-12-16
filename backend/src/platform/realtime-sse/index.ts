@@ -19,13 +19,15 @@ export const realtimeSseRoute = {
   method: "GET",
   path: "/api/v1/realtime/sse",
   auth: "character-session",
+  operationId: false,
   response: "text/event-stream"
 } as const;
 
 export const realtimeMapViewportRoute = {
   method: "POST",
   path: "/api/v1/realtime/map-viewport",
-  auth: "character-session"
+  auth: "character-session",
+  operationId: false
 } as const;
 
 export interface SseEventEnvelope {
@@ -33,7 +35,7 @@ export interface SseEventEnvelope {
   readonly event_type: string;
   readonly topic_key: string;
   readonly payload: OutboxEventPayload;
-  readonly occurred_at: string;
+  readonly created_at: string;
   readonly revision?: number;
 }
 
@@ -419,7 +421,7 @@ export function toSafeSseEventEnvelope(event: RealtimeStoredEvent): SseEventEnve
     event_type: event.eventType,
     topic_key: event.topicKey,
     payload: event.payload,
-    occurred_at: event.occurredAt.toISOString(),
+    created_at: event.occurredAt.toISOString(),
     ...(event.revision === undefined ? {} : { revision: event.revision })
   };
 }
@@ -441,7 +443,7 @@ function createResyncRequiredEnvelope(now: Date): SseEventEnvelope {
     event_type: "realtime.resync_required",
     topic_key: "character:self",
     payload: { reason: "cursor_expired", code: "SSE_CURSOR_EXPIRED" },
-    occurred_at: now.toISOString()
+    created_at: now.toISOString()
   };
 }
 

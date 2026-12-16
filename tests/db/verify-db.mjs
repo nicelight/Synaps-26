@@ -50,6 +50,7 @@ const sql = [
     family_1_id uuid;
     family_2_id uuid;
     congress_chat_id uuid;
+    audit_event_count integer;
     elder_character_id uuid;
     invited_character_id uuid;
     inviter_character_id uuid;
@@ -105,6 +106,44 @@ const sql = [
     EXCEPTION WHEN foreign_key_violation THEN
       NULL;
     END;
+
+    INSERT INTO audit_events (actor_account_id, actor_character_id, action, reason_code, target_ref, metadata)
+    VALUES ('acc-audit-smoke', 'char-audit-smoke', 'admin.chat_search_performed', 'system_debug', 'admin:chat-search', '{"reason_code":"system_debug","result_count":1,"context_count":0}'::jsonb);
+    SELECT count(*) INTO audit_event_count
+    FROM audit_events
+    WHERE actor_account_id = 'acc-audit-smoke' AND action = 'admin.chat_search_performed';
+    IF audit_event_count <> 1 THEN
+      RAISE EXCEPTION 'audit event was not stored';
+    END IF;
+    BEGIN
+      INSERT INTO audit_events (actor_account_id, action, target_ref, metadata)
+      VALUES ('acc-audit-smoke', 'unsafe.audit', 'admin:unsafe', '{"body":"must-not-store"}'::jsonb);
+      RAISE EXCEPTION 'unsafe audit metadata was not rejected';
+    EXCEPTION WHEN check_violation THEN
+      NULL;
+    END;
+
+    INSERT INTO auth_sessions (session_id, account_id, telegram_user_id, created_at, expires_at, absolute_expires_at)
+    VALUES ('session-smoke', 'acc-session-smoke', 'tg-session-smoke', now(), now() + interval '24 hours', now() + interval '30 days');
+    IF NOT EXISTS (SELECT 1 FROM auth_sessions WHERE session_id = 'session-smoke' AND revoked_at IS NULL) THEN
+      RAISE EXCEPTION 'auth session was not stored';
+    END IF;
+    INSERT INTO telegram_update_dedup (id, highest_processed_update_id)
+    VALUES (true, 100)
+    ON CONFLICT (id) DO UPDATE SET highest_processed_update_id = EXCLUDED.highest_processed_update_id;
+    INSERT INTO telegram_update_dedup (id, highest_processed_update_id)
+    VALUES (true, 99)
+    ON CONFLICT (id) DO UPDATE
+    SET highest_processed_update_id = EXCLUDED.highest_processed_update_id
+    WHERE telegram_update_dedup.highest_processed_update_id < EXCLUDED.highest_processed_update_id;
+    IF NOT EXISTS (SELECT 1 FROM telegram_update_dedup WHERE highest_processed_update_id = 100) THEN
+      RAISE EXCEPTION 'telegram update high-watermark regressed';
+    END IF;
+    INSERT INTO outbox_events (event_type, aggregate_type, aggregate_id, payload, event_group, owning_slice, topic_key, producer_source)
+    VALUES ('character.status_updated', 'character.*', 'character:smoke', '{"character_id":"char-smoke","revision":1}'::jsonb, 'character.*', 'status-selection', 'character:char-smoke:self', 'db-verify');
+    IF NOT EXISTS (SELECT 1 FROM outbox_events WHERE topic_key = 'character:char-smoke:self' AND status = 'pending') THEN
+      RAISE EXCEPTION 'outbox event metadata was not stored';
+    END IF;
 
     INSERT INTO accounts (telegram_user_id) VALUES ('family-smoke-1') RETURNING id INTO account_1_id;
     INSERT INTO accounts (telegram_user_id) VALUES ('family-smoke-2') RETURNING id INTO account_2_id;

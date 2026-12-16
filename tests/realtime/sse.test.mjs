@@ -54,6 +54,9 @@ test("SSE applies delivery-time topic authorization and does not leak unauthoriz
 
   assert.equal(result.status, 200);
   assert.deepEqual(result.events.map((sseEvent) => sseEvent.event_id), ["evt-1", "evt-3"]);
+  assert.equal(result.events[0].created_at, "2026-04-29T08:00:00.000Z");
+  assert.equal("occurred_at" in result.events[0], false);
+  assert.equal(result.events[0].topic_key, "character:char-1:self");
   assert.equal(result.body.includes("msg-secret"), false);
   assert.equal(result.body.includes("glade:private-2"), false);
 });

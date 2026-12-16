@@ -254,3 +254,34 @@ test("district message presentation returns API error envelope and stable status
   assert.equal(notFound.status, 404);
   assert.equal(notFound.body.error.code, "DISTRICT_NOT_FOUND");
 });
+
+test("district message presentation returns common chat message response shape", async () => {
+  const result = await backend.handleSendDistrictMessageRequest({
+    actor: verified(55.75, 37.65),
+    params: { district_id: "district-1" },
+    body: request("op-response", "msg-response", "hello dto"),
+    findDistrictChat: () => district,
+    now,
+    authorPublic: { nickname: "Ada" }
+  });
+
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body, {
+    id: "msg-response",
+    chat_type: "district",
+    chat_id: "district-chat-1",
+    author_character_id: "char-1",
+    author: { nickname: "Ada" },
+    message_type: "text",
+    body: "hello dto",
+    media_url: null,
+    media_expires_at: null,
+    preview_text: "hello dto",
+    created_at: "2026-04-28T12:00:00.000Z",
+    revision: "5",
+    idempotency: {
+      operation_id: "op-response",
+      replayed: false
+    }
+  });
+});

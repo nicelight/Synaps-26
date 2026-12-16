@@ -32,15 +32,19 @@ export interface SendDistrictMessageHttpRequest {
 }
 
 export interface DistrictMessageResponse {
-  readonly district_id: string;
+  readonly id: string;
+  readonly chat_type: "district";
   readonly chat_id: string;
-  readonly message: {
-    readonly message_id: string;
-    readonly author_character_id: string;
-    readonly message_type: "text";
-    readonly body: string;
-    readonly created_at: string;
-  };
+  readonly author_character_id: string;
+  readonly author?: {
+    readonly nickname?: string | null;
+  } | null;
+  readonly message_type: "text";
+  readonly body: string;
+  readonly media_url: null;
+  readonly media_expires_at: null;
+  readonly preview_text: string;
+  readonly created_at: string;
   readonly revision: string;
   readonly idempotency: {
     readonly operation_id: string;
@@ -80,23 +84,28 @@ export async function handleSendDistrictMessageRequest(
       idempotencyStore: request.idempotencyStore,
       authorPublic: request.authorPublic ?? null
     });
-    return { status: 200, body: toResponse(result) };
+    return { status: 200, body: toResponse(result, request.authorPublic ?? null) };
   } catch (error) {
     return toDistrictMessageErrorResult(error, request.traceId ?? "trace-district-chat");
   }
 }
 
-function toResponse(result: SendDistrictMessageResult): DistrictMessageResponse {
+function toResponse(
+  result: SendDistrictMessageResult,
+  authorPublic: SendDistrictMessageHttpRequest["authorPublic"]
+): DistrictMessageResponse {
   return {
-    district_id: result.districtId,
+    id: result.message.messageId,
+    chat_type: "district",
     chat_id: result.chatId,
-    message: {
-      message_id: result.message.messageId,
-      author_character_id: result.message.authorCharacterId,
-      message_type: result.message.messageType,
-      body: result.message.body,
-      created_at: result.message.createdAt.toISOString()
-    },
+    author_character_id: result.message.authorCharacterId,
+    author: authorPublic ?? null,
+    message_type: result.message.messageType,
+    body: result.message.body,
+    media_url: null,
+    media_expires_at: null,
+    preview_text: result.message.body,
+    created_at: result.message.createdAt.toISOString(),
     revision: result.revision,
     idempotency: {
       operation_id: result.idempotency.operationId,

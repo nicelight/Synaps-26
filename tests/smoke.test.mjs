@@ -32,6 +32,62 @@ test("compiled source roots are importable", async () => {
   assert.equal(admin.describeAdminAppShell(), "web-admin:operations-and-geo-admin");
 });
 
+test("backend HTTP bootstrap serves health and routed handler", async () => {
+  const { createBackendHttpServer } = await import(pathToFileURL(path.join(root, "dist/backend/src/platform/http/server.js")).href);
+  const server = createBackendHttpServer({ env: {} });
+  await new Promise((resolve) => server.listen(0, resolve));
+
+  try {
+    const address = server.address();
+    assert.equal(typeof address, "object");
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    const health = await fetch(`${baseUrl}/health`);
+    assert.equal(health.status, 200);
+    assert.equal((await health.json()).ok, true);
+
+    const statusTopics = await fetch(`${baseUrl}/api/v1/status-topics`);
+    assert.equal(statusTopics.status, 200);
+    const body = await statusTopics.json();
+    assert.equal(Array.isArray(body.topics), true);
+    assert.equal(body.topics.length > 0, true);
+  } finally {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
+test("backend HTTP bootstrap guards cookie-auth mutations by origin", async () => {
+  const { createBackendHttpServer } = await import(pathToFileURL(path.join(root, "dist/backend/src/platform/http/server.js")).href);
+  const { createInMemoryAuthSessionStore } = await import(pathToFileURL(path.join(root, "dist/backend/src/platform/auth/index.js")).href);
+  const sessions = createInMemoryAuthSessionStore();
+  sessions.create({ accountId: "acc-csrf", telegramUserId: "csrf-user" }, { now: new Date("2026-04-29T08:00:00.000Z"), sessionId: "session-csrf" });
+  const server = createBackendHttpServer({ env: { CSRF_ALLOWED_ORIGINS: "https://app.example" }, sessions });
+  await new Promise((resolve) => server.listen(0, resolve));
+
+  try {
+    const address = server.address();
+    assert.equal(typeof address, "object");
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+    const cookie = "synaps_session=session-csrf";
+
+    const missingOrigin = await fetch(`${baseUrl}/api/v1/auth/logout`, { method: "POST", headers: { cookie } });
+    assert.equal(missingOrigin.status, 403);
+    assert.equal((await missingOrigin.json()).error.code, "CSRF_ORIGIN_FORBIDDEN");
+
+    const evilOrigin = await fetch(`${baseUrl}/api/v1/auth/logout`, { method: "POST", headers: { cookie, origin: "https://evil.example" } });
+    assert.equal(evilOrigin.status, 403);
+    assert.equal((await evilOrigin.json()).error.code, "CSRF_ORIGIN_FORBIDDEN");
+
+    const publicGet = await fetch(`${baseUrl}/api/v1/status-topics`, { headers: { origin: "https://evil.example" } });
+    assert.equal(publicGet.status, 200);
+
+    const allowedOrigin = await fetch(`${baseUrl}/api/v1/auth/logout`, { method: "POST", headers: { cookie, origin: "https://app.example" } });
+    assert.equal(allowedOrigin.status, 204);
+  } finally {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
 test("architecture baseline directories exist", async () => {
   const directories = [
     "backend/src/slices",

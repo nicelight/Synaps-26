@@ -8,6 +8,8 @@ import { familyFoundationMigration } from "./0007_family_foundation.js";
 import { familyGovernanceMigration } from "./0008_family_governance.js";
 import { congressChatMigration } from "./0009_congress_chat.js";
 import { moderationAndSafetyMigration } from "./0010_moderation_and_safety.js";
+import { platformAuditEventsMigration } from "./0011_platform_audit_events.js";
+import { platformDurableRuntimeStoresMigration } from "./0012_platform_durable_runtime_stores.js";
 import type { SqlMigration } from "./types.js";
 
 export const migrations: readonly SqlMigration[] = [
@@ -20,7 +22,9 @@ export const migrations: readonly SqlMigration[] = [
   familyFoundationMigration,
   familyGovernanceMigration,
   congressChatMigration,
-  moderationAndSafetyMigration
+  moderationAndSafetyMigration,
+  platformAuditEventsMigration,
+  platformDurableRuntimeStoresMigration
 ] as const;
 
 export type { SqlMigration } from "./types.js";

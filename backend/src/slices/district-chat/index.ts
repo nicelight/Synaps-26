@@ -18,6 +18,13 @@ export {
 } from "./infrastructure/district-chat-repository.js";
 
 export {
+  createDistrictAdminChatSearchRepository,
+  createDistrictModerationContextMessagesAdapter,
+  toAdminChatSearchDistrictMessageRecord,
+  type DistrictOperationalMessageRecord
+} from "./infrastructure/district-operational-access-adapter.js";
+
+export {
   assertDistrictChatMessageSentPayload,
   canReceiveDistrictChatTopic,
   createDistrictMessageSentOutboxDraft,

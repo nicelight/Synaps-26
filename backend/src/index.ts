@@ -6,6 +6,17 @@ export { parseDatabaseConfig, redactDatabaseUrl } from "./platform/config/databa
 export { parseTelegramWebhookConfig, type TelegramWebhookConfig } from "./platform/config/telegram.js";
 export { platformCapabilities } from "./platform/metadata.js";
 export * from "./platform/auth/index.js";
+export {
+  assertAuditMetadataSafe,
+  commitAuditDrafts,
+  createInMemoryAuditEventStore,
+  createPostgresAuditEventStore,
+  AuditEventStoreError,
+  type AuditEventDraft as PlatformAuditEventDraft,
+  type AuditEventRecord,
+  type AuditEventStore,
+  type AuditSqlExecutor
+} from "./platform/audit/index.js";
 export * from "./platform/rbac/index.js";
 export * from "./platform/realtime-sse/index.js";
 export {
@@ -14,11 +25,15 @@ export {
   assertPayloadAllowlist,
   createEventPayloadContractRegistry,
   createInMemoryOutboxEventStore,
+  createPostgresOutboxEventStore,
   OutboxEventContractError,
+  PostgresOutboxEventStore,
+  type DurableOutboxEventStore,
   type EventPayloadContract,
   type EventPayloadContractRegistry,
   type OutboxEventDraft,
   type OutboxEventRecord,
+  type OutboxSqlExecutor,
   type OutboxEventPayload
 } from "./platform/outbox/index.js";
 export * from "./slices/account-and-character-onboarding/index.js";

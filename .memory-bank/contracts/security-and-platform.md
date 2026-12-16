@@ -17,6 +17,8 @@ source_of_truth:
 - Replay with stale or mismatched auth data MUST fail.
 - Bot token and webhook secrets MUST come from protected runtime configuration, never hard-coded.
 - Session token transport for MVP MUST follow [ADR-004](../adrs/ADR-004-telegram-webview-session.md): use an HTTP-only `Secure` cookie with Telegram WebView-compatible `SameSite` settings where supported by target deployment; if platform testing proves this impossible, implementation MUST stop for a replacement ADR before using bearer token storage.
+- State-changing HTTP requests authenticated by the session cookie MUST pass an `Origin` allowlist check, or a `Referer` origin fallback when `Origin` is absent. Allowed origins come from deployment configuration (`CSRF_ALLOWED_ORIGINS`, with current HTTP bootstrap also accepting configured public/CORS origins). Missing, `null`, malformed or unlisted origins are rejected with a public-safe error envelope before the cookie-auth mutation handler runs.
+- Telegram webhook POST is not browser cookie-authenticated and remains outside the CSRF origin guard; it MUST continue to rely on the Telegram webhook secret validation path.
 - Access session TTL: `24 hours` sliding, max absolute lifetime `30 days` unless revoked.
 - Refresh/rotation: successful Telegram re-auth rotates session id; role changes and passwordless account security events revoke active admin/moderator sessions.
 - Logout invalidates the current session server-side.

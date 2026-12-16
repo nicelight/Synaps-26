@@ -51,15 +51,19 @@ export interface SendDistrictMessageRequest {
 }
 
 export interface DistrictMessageResponse {
-  readonly district_id: string;
+  readonly id: string;
+  readonly chat_type: "district";
   readonly chat_id: string;
-  readonly message: {
-    readonly message_id: string;
-    readonly author_character_id: string;
-    readonly message_type: "text";
-    readonly body: string;
-    readonly created_at: string;
-  };
+  readonly author_character_id: string;
+  readonly author?: {
+    readonly nickname?: string | null;
+  } | null;
+  readonly message_type: "text";
+  readonly body: string;
+  readonly media_url: string | null;
+  readonly media_expires_at: string | null;
+  readonly preview_text: string;
+  readonly created_at: string;
   readonly revision: string;
   readonly idempotency: {
     readonly operation_id: string;
@@ -299,15 +303,17 @@ export function createSafeMockDistrictChatClient(options: {
         throw new DistrictChatClientError(code, deniedTextForErrorCode(code));
       }
       return {
-        district_id: current.district.district_id,
+        id: request.message_id,
+        chat_type: "district",
         chat_id: current.district.chat_id,
-        message: {
-          message_id: request.message_id,
-          author_character_id: options.authorCharacterId ?? "character-me",
-          message_type: "text",
-          body: request.body,
-          created_at: "2026-04-29T00:00:00.000Z"
-        },
+        author_character_id: options.authorCharacterId ?? "character-me",
+        author: null,
+        message_type: "text",
+        body: request.body,
+        media_url: null,
+        media_expires_at: null,
+        preview_text: request.body,
+        created_at: "2026-04-29T00:00:00.000Z",
         revision: "3",
         idempotency: {
           operation_id: request.operation_id,

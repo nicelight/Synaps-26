@@ -39,15 +39,17 @@ test("district message send uses injected client and backend composer contract",
     sendDistrictMessage: async (districtId, request) => {
       calls.push({ districtId, request });
       return {
-        district_id: districtId,
+        id: request.message_id,
+        chat_type: "district",
         chat_id: "00000000-0000-4000-8000-000000007101",
-        message: {
-          message_id: request.message_id,
-          author_character_id: "character-me",
-          message_type: "text",
-          body: request.body,
-          created_at: "2026-04-29T00:02:00.000Z"
-        },
+        author_character_id: "character-me",
+        author: null,
+        message_type: "text",
+        body: request.body,
+        media_url: null,
+        media_expires_at: null,
+        preview_text: request.body,
+        created_at: "2026-04-29T00:02:00.000Z",
         revision: "3",
         idempotency: {
           operation_id: request.operation_id,

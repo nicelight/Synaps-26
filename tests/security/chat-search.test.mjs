@@ -127,10 +127,17 @@ test("admin chat search HTTP handler commits audit before returning content and 
     trace_id: "trace-mod-denied"
   });
 
+  let auditFailRepositoryCalled = false;
+  const auditFailRepository = {
+    listMessages: () => {
+      auditFailRepositoryCalled = true;
+      throw new Error("repository must not be called when audit fails");
+    }
+  };
   const auditFail = await backend.handleAdminChatSearchRequest({
     actor: admin,
     query: { reason_code: "abuse_prevention", q: "needle" },
-    repository,
+    repository: auditFailRepository,
     commitAuditEvents: () => {
       throw new Error("audit unavailable");
     },
@@ -142,6 +149,30 @@ test("admin chat search HTTP handler commits audit before returning content and 
     error: { code: "ADMIN_REQUEST_INVALID", message: "Admin request is invalid.", details: {} },
     trace_id: "trace-audit-fail"
   });
+  assert.equal(auditFailRepositoryCalled, false);
+});
+
+test("admin chat search HTTP handler can commit through injected audit store", async () => {
+  const repository = backend.createInMemoryAdminChatSearchRepository([
+    message({ conversationType: "district", conversationId: "district-audit-store", messageId: "msg-audit-store", body: "needle durable", createdAt: "2026-04-29T11:00:00.000Z" })
+  ]);
+  const auditStore = backend.createInMemoryAuditEventStore();
+
+  const result = await backend.handleAdminChatSearchRequest({
+    actor: admin,
+    query: { reason_code: "system_debug", q: "needle", chat_type: "district" },
+    repository,
+    auditStore,
+    now,
+    traceId: "trace-admin-audit-store"
+  });
+
+  assert.equal(result.status, 200);
+  assert.equal(result.body.matches[0].match.body, "needle durable");
+  assert.equal(auditStore.list().length, 1);
+  assert.equal(auditStore.list()[0].action, "admin.chat_search_performed");
+  assert.equal(auditStore.list()[0].reasonCode, "system_debug");
+  assert.equal(auditStore.list()[0].metadata.body, undefined);
 });
 
 test("glade admin search adapter feeds common admin search while moderator broad search stays denied", async () => {

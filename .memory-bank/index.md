@@ -33,6 +33,8 @@ status: active
 - [doc/BRIEF.md](../doc/BRIEF.md): Повествовательный brief MVP.
 - [doc/GLOSSARY.md](../doc/GLOSSARY.md): Полный MVP-глоссарий.
 - [doc/EndpointMap.md](../doc/EndpointMap.md): MVP v0 API/DTO/event skeleton.
+- [doc/DEPLOYMENT.md](../doc/DEPLOYMENT.md): minimal Docker/Compose deploy smoke recipe and CI gates.
+- [Геймдизайн из Synaps 25](../doc/game-design/README.md) дополняет планы после MVP. Полные исходники сохранены в Git-ветке `archive/synaps-25`.
 - [.protocols/PRD-BOOTSTRAP/plan.md](../.protocols/PRD-BOOTSTRAP/plan.md): План текущего PRD bootstrap.
 - [.protocols/PRD-BOOTSTRAP/decision-log.md](../.protocols/PRD-BOOTSTRAP/decision-log.md): Decisions, assumptions and open questions.
 

@@ -3,7 +3,8 @@ import { getStatusTopicsResponse, type StatusTopicsResponse } from "../applicati
 export const statusTopicsRoute = {
   method: "GET",
   path: "/api/v1/status-topics",
-  auth: "character"
+  auth: "character",
+  operationId: false
 } as const;
 
 export function buildStatusTopicsResponse(): StatusTopicsResponse {

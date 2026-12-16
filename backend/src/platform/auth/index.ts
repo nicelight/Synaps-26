@@ -14,8 +14,12 @@ export {
 } from "./session-cookie.js";
 export {
   createInMemoryAuthSessionStore,
+  createPostgresAuthSessionStore,
+  PostgresAuthSessionStore,
   verifyAuthSession,
   type AuthSession,
+  type AuthSessionSqlExecutor,
+  type DurableAuthSessionStore,
   type AuthSessionStore,
   type SessionIssuerOptions
 } from "./session-store.js";

@@ -5,8 +5,11 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "db:migrate": "npm run build && node scripts/db-migrate.mjs",
     "db:verify": "npm run build && node tests/db/verify-db.mjs",
     "lint": "node tests/lint.mjs",
+    "start": "npm run start:backend",
+    "start:backend": "npm run build && node dist/backend/src/start.js",
     "test:e2e": "node tests/harness/run-layer.mjs e2e",
     "test:harness": "node tests/harness/self-test.mjs",
     "test:integration": "node tests/harness/run-layer.mjs integration",

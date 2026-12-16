@@ -4,6 +4,45 @@ status: active
 ---
 # Changelog
 
+## [2026-04-29] PROJECT-FIXES Platform Durable Runtime Stores
+- Added minimal Postgres-shaped durable store boundaries for auth sessions, Telegram webhook update high-watermark deduplication and outbox event metadata while preserving in-memory stores as default/test implementations.
+- Added `0012_platform_durable_runtime_stores` migration shape for `auth_sessions`, `telegram_update_dedup` and missing outbox delivery metadata columns.
+- Recorded residuals: production pool wiring, realtime subscription durability, outbox worker lifecycle and role-change/session rotation policy remain follow-up work.
+
+## [2026-04-29] PROJECT-FIXES DTO Drift Alignment
+- Formalized API success status-code policy, common chat send response shape and public SSE envelope `topic_key`/`created_at` naming in `doc/EndpointMap.md` and API/realtime specs after review-05 DTO drift findings.
+- Aligned district chat send response and SSE envelope implementation/tests with the updated contracts; broader route availability gaps remain planned/foundation per `EndpointMap`.
+
+## [2026-04-29] PROJECT-FIXES Docker Deploy And CI Foundation
+- Added minimal Docker/Compose deployment foundation for the current backend runtime: Node app image, PostgreSQL/PostGIS service, app healthcheck and migration smoke command documented in `doc/DEPLOYMENT.md`.
+- Added GitHub Actions CI gates for `npm ci`, lint, typecheck and full test run.
+- Closed the Docker/CI/deploy pipeline finding at foundation level; hardened production platform, frontend hosting/WebView smoke and durable store hardening remain residual work.
+
+## [2026-04-29] PROJECT-FIXES Migration Runner Ledger
+- Added `schema_migrations` ledger reads to `runMigrations` so `up` reruns skip already-applied migrations instead of replaying non-idempotent SQL.
+- Added a production `db:migrate` package script backed by a small `psql` CLI runner and regression tests for partial/full applied-set skips.
+- Residual production-readiness work remains for isolated CI/staging database provisioning and broader deploy automation.
+
+## [2026-04-29] PROJECT-FIXES CSRF Origin Guard
+- Added a minimal platform HTTP origin guard for state-changing session-cookie requests: configured allowed origins are checked from `Origin` or `Referer`, missing/evil origins fail with a safe error envelope, and Telegram webhook secret handling remains compatible.
+- Documented `CSRF_ALLOWED_ORIGINS` in env configuration and security contract; added HTTP bootstrap regression coverage for allowed origin, missing/evil origin and public GET behavior.
+- Residual production work remains for full deploy CORS policy validation, real Telegram WebView cookie/origin evidence and durable/session-store hardening.
+
+## [2026-04-29] PROJECT-FIXES Audit Persistence Foundation
+- Added a durable `audit_events` migration and platform audit store foundation with actor/action/reason/target/safe metadata/created_at shape for admin and moderation audit records.
+- Added optional injected audit-store commits to admin chat search and moderation context-read route boundaries while preserving existing in-memory callback tests.
+- Added migration, store-shape and route-boundary tests; residual production work remains for full PostgreSQL HTTP wiring, audit-before-adapter-read semantics across all commands and audit retention jobs.
+
+## [2026-04-29] PROJECT-FIXES Frontend Browser Shells
+- Added dependency-free browser shell bootstraps for Mini App and Web Admin root entries: static HTML entrypoints load compiled ES modules from `dist/`, auto-mount once into `#app`, clear root content before rendering and expose explicit mount functions for tests/local embedding.
+- Mini App shell renders the existing map presence renderer with safe demo map/spots state and CSS; Web Admin shell renders existing geo, character and chat-search adapters with a minimal operations dashboard.
+- Added e2e coverage for exported browser mount functions and replace-not-append root rendering. Verification: `npm run lint`, `npm run typecheck` and `npm run test:e2e` passed; full `npm test` is blocked by pre-existing status route metadata drift in `tests/integration/status-selection-application.test.mjs`.
+
+## [2026-04-29] PROJECT-FIXES Endpoint Contract Reconciliation
+- Reconciled safe API contract drift: documented existing/foundation route surfaces for auth logout, admin city disable, moderation report context grants and family invite reject in `doc/EndpointMap.md`.
+- Clarified that `EndpointMap` remains a target MVP contract map and that rows without exported backend route metadata are planned/foundation, not currently wired HTTP runtime promises.
+- Added lightweight route metadata governance coverage so exported backend route metadata must be mentioned in `EndpointMap`.
+
 ## [2026-04-29] TASK-AUTONOMOUS-SCHEDULER-REFRESH-11
 - Refreshed scheduler-only backlog state from recent implementation, red-fix and red-verification R2 evidence for `TASK-FT015-002`; the Telegram Update DTO/`update_id` blocker is closed.
 - Confirmed final queue counts: `ready=0`, `planned=0`, `blocked=0`, `done=59`, `failed=0`, `in_progress=0`; ready queue is empty and no unresolved implementation scheduler blocker remains.

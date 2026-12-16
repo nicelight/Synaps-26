@@ -12,12 +12,16 @@ source_of_truth:
 - User contour auth uses Telegram init data/session.
 - Admin/moderator contour uses `Account` roles and RBAC from [.memory-bank/contracts/security-and-platform.md](security-and-platform.md): security/platform contract for auth, privacy, RBAC, retention and payload safety.
 - Every endpoint must declare: method, path, auth requirement, request DTO, response DTO, errors and whether `operation_id` is required.
+- Implemented handlers must keep a stable success status policy: `200` for successful queries/updates/current-state command responses and idempotent replays, `201` for newly created top-level addressable resources or operation records, and `204` only when the contract intentionally returns no body.
+- `doc/EndpointMap.md` is a target MVP map: rows without exported backend route metadata are `planned` or `foundation/contract-only`, not a promise of currently wired HTTP runtime availability.
+- Exported backend route metadata for implemented/foundation handlers must be mentioned in `doc/EndpointMap.md`; contract tests may use this as the minimum API governance check.
 
 ## DTO Rules
 - DTOs are transport contracts, not domain entities.
 - Request DTOs must reject unknown fields unless an explicit compatibility rule allows them.
 - Response DTOs must avoid exposing internal ids unless needed by user flow or endpoint contract.
 - Timestamps use ISO-8601 UTC.
+- User-visible `SseEventEnvelope` uses `created_at` for the envelope timestamp. Event payloads may still use event-specific `occurred_at` fields when allowed by their `EventPayloadSpec`.
 - Coordinates use decimal latitude/longitude and must follow location privacy rules.
 - Public profile DTOs must not include admin/moderator-only fields.
 

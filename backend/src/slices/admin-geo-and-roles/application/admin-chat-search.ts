@@ -94,6 +94,15 @@ export interface AdminChatSearchResult {
   readonly auditEventDrafts: readonly AdminChatSearchAuditEventDraft[];
 }
 
+export interface PreparedAdminChatSearchAccess {
+  readonly reasonCode: AdminChatSearchReasonCode;
+  readonly queryText: string;
+  readonly conversationTypes: readonly AdminChatSearchConversationType[];
+  readonly from: Date | null;
+  readonly to: Date | null;
+  readonly auditEventDrafts: readonly AdminChatSearchAuditEventDraft[];
+}
+
 export class AdminChatSearchError extends Error {
   constructor(readonly code: string, message: string) {
     super(message);
@@ -108,6 +117,27 @@ export async function searchAdminChatMessages(input: {
   readonly now: Date;
   readonly traceId?: string | null;
 }): Promise<AdminChatSearchResult> {
+  const prepared = prepareAdminChatSearchAccess(input);
+  const response = await readPreparedAdminChatSearchMessages({ prepared, repository: input.repository, now: input.now });
+  return {
+    response,
+    auditEventDrafts: [{
+      ...prepared.auditEventDrafts[0],
+      payload: {
+        ...prepared.auditEventDrafts[0].payload,
+        result_count: response.totals.match_count,
+        context_count: response.totals.context_count
+      }
+    }]
+  };
+}
+
+export function prepareAdminChatSearchAccess(input: {
+  readonly actor: SessionRbacContext | null;
+  readonly query: AdminChatSearchQuery;
+  readonly now: Date;
+  readonly traceId?: string | null;
+}): PreparedAdminChatSearchAccess {
   requirePermission(input.actor, "admin.chat.search");
   const actor = requireSearchActor(input.actor);
   const reasonCode = normalizeReason(input.query.reason_code ?? null);
@@ -126,14 +156,29 @@ export async function searchAdminChatMessages(input: {
     occurredAt: input.now
   });
 
-  const rawMessages = await input.repository.listMessages({ conversationTypes, from: window.from, to: window.to });
+  return {
+    reasonCode,
+    queryText,
+    conversationTypes,
+    from: window.from,
+    to: window.to,
+    auditEventDrafts: [auditBase]
+  };
+}
+
+export async function readPreparedAdminChatSearchMessages(input: {
+  readonly prepared: PreparedAdminChatSearchAccess;
+  readonly repository: AdminChatSearchRepository;
+  readonly now: Date;
+}): Promise<AdminChatSearchResponse> {
+  const rawMessages = await input.repository.listMessages({ conversationTypes: input.prepared.conversationTypes, from: input.prepared.from, to: input.prepared.to });
   const retainedMessages = rawMessages
-    .filter((message) => conversationTypes.includes(message.conversationType))
-    .filter((message) => isInsideWindow(message, window))
+    .filter((message) => input.prepared.conversationTypes.includes(message.conversationType))
+    .filter((message) => isInsideWindow(message, { from: input.prepared.from, to: input.prepared.to }))
     .filter((message) => isRetained(message, input.now))
     .sort(compareMessages);
 
-  const lowerQuery = queryText.toLocaleLowerCase();
+  const lowerQuery = input.prepared.queryText.toLocaleLowerCase();
   const matches = retainedMessages
     .filter((message) => message.messageType === "text" && (message.body ?? "").toLocaleLowerCase().includes(lowerQuery))
     .slice(0, adminChatSearchMaxMatches)
@@ -141,13 +186,10 @@ export async function searchAdminChatMessages(input: {
   const contextCount = matches.reduce((total, match) => total + match.context_before.length + match.context_after.length, 0);
 
   return {
-    response: {
-      reason_code: reasonCode,
-      chat_types: conversationTypes,
-      matches,
-      totals: { match_count: matches.length, context_count: contextCount }
-    },
-    auditEventDrafts: [{ ...auditBase, payload: { ...auditBase.payload, result_count: matches.length, context_count: contextCount } }]
+    reason_code: input.prepared.reasonCode,
+    chat_types: input.prepared.conversationTypes,
+    matches,
+    totals: { match_count: matches.length, context_count: contextCount }
   };
 }
 

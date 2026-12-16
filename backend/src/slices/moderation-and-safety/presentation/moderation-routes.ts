@@ -1,3 +1,4 @@
+import { commitAuditDrafts, type AuditEventStore } from "../../../platform/audit/index.js";
 import { RbacError } from "../../../platform/rbac/index.js";
 import { ModerationDomainError, type CharacterBlockRecord, type ReportRecord } from "../domain/moderation.js";
 import {
@@ -16,7 +17,8 @@ import {
   type UpdateReportStatusRequest
 } from "../application/moderation-commands.js";
 import {
-  readModerationContextMessages,
+  prepareModerationContextRead,
+  readPreparedModerationContextMessages,
   ModerationContextQueryError,
   type ModerationContextMessagesAdapter,
   type AdminCaseChatMessagesResponse
@@ -152,7 +154,8 @@ export async function handleReadReportContextMessagesRequest(request: {
   };
   readonly findReport: (reportId: string) => ReportRecord | null | Promise<ReportRecord | null>;
   readonly findGrant: (grantId: string) => ModerationCaseGrantRecord | null | Promise<ModerationCaseGrantRecord | null>;
-  readonly commitAuditEvents: (drafts: readonly AuditEventDraft[]) => void | Promise<void>;
+  readonly auditStore?: AuditEventStore | null;
+  readonly commitAuditEvents?: (drafts: readonly AuditEventDraft[]) => void | Promise<void>;
   readonly adapters: readonly ModerationContextMessagesAdapter[];
   readonly now?: Date;
   readonly traceId?: string;
@@ -170,21 +173,26 @@ export async function handleReadReportContextMessagesRequest(request: {
   }
   try {
     const [report, grant] = await Promise.all([request.findReport(reportId), request.findGrant(grantId)]);
-    const result = await readModerationContextMessages({
+    const now = request.now ?? new Date();
+    const prepared = prepareModerationContextRead({
       actor: request.actor ?? null,
       report,
       grant,
       conversationType: request.query.conversation_type,
       conversationId: request.query.conversation_id,
-      adapters: request.adapters,
-      now: request.now ?? new Date(),
+      now,
       from: request.query.from ? parseQueryDate(request.query.from) : null,
       to: request.query.to ? parseQueryDate(request.query.to) : null,
       cursor: request.query.cursor ?? null,
       limit: request.query.limit ?? null
     });
-    await request.commitAuditEvents(result.auditEventDrafts);
-    return { status: 200, body: result.response };
+    const adapter = request.adapters.find((candidate) => candidate.conversationType === request.query.conversation_type);
+    if (!adapter) {
+      throw new ModerationContextQueryError("MODERATION_CONTEXT_SOURCE_UNSUPPORTED", "Conversation source is not supported for moderation context.");
+    }
+    await commitAuditDrafts({ drafts: prepared.auditEventDrafts, auditStore: request.auditStore, commitAuditEvents: request.commitAuditEvents });
+    const response = await readPreparedModerationContextMessages({ prepared, adapter, now });
+    return { status: 200, body: response };
   } catch (error) {
     return moderationErrorResult(error, request.traceId ?? "moderation-context");
   }

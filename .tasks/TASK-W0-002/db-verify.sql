@@ -634,6 +634,53 @@ CREATE TRIGGER moderation_case_grants_validate_report_scope_before_write
      FOR EACH ROW EXECUTE FUNCTION moderation_case_grants_validate_report_scope();
 CREATE INDEX IF NOT EXISTS moderation_case_grants_report_expiry_idx ON moderation_case_grants (report_id, expires_at);
 CREATE INDEX IF NOT EXISTS moderation_case_grants_actor_created_idx ON moderation_case_grants (actor_account_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS audit_events (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      actor_account_id text NOT NULL,
+      actor_character_id text NULL,
+      action text NOT NULL,
+      reason_code text NULL,
+      target_ref text NOT NULL,
+      metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      CHECK (jsonb_typeof(metadata) = 'object'),
+      CHECK (NOT (metadata ? 'q')),
+      CHECK (NOT (metadata ? 'query')),
+      CHECK (NOT (metadata ? 'query_hash')),
+      CHECK (NOT (metadata ? 'body')),
+      CHECK (NOT (metadata ? 'verified_location')),
+      CHECK (NOT (metadata ? 'initData')),
+      CHECK (NOT (metadata ? 'sessionToken')),
+      CHECK (NOT (metadata ? 'accessToken'))
+    );
+CREATE INDEX IF NOT EXISTS audit_events_actor_created_at_idx ON audit_events (actor_account_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS audit_events_action_created_at_idx ON audit_events (action, created_at DESC);
+CREATE INDEX IF NOT EXISTS audit_events_reason_created_at_idx ON audit_events (reason_code, created_at DESC) WHERE reason_code IS NOT NULL;
+CREATE TABLE IF NOT EXISTS auth_sessions (
+      session_id text PRIMARY KEY,
+      account_id text NOT NULL,
+      telegram_user_id text NOT NULL,
+      created_at timestamptz NOT NULL,
+      expires_at timestamptz NOT NULL,
+      absolute_expires_at timestamptz NOT NULL,
+      revoked_at timestamptz NULL,
+      CHECK (expires_at > created_at),
+      CHECK (absolute_expires_at > created_at)
+    );
+CREATE INDEX IF NOT EXISTS auth_sessions_account_active_idx ON auth_sessions (account_id, expires_at) WHERE revoked_at IS NULL;
+CREATE INDEX IF NOT EXISTS auth_sessions_telegram_user_active_idx ON auth_sessions (telegram_user_id, expires_at) WHERE revoked_at IS NULL;
+CREATE TABLE IF NOT EXISTS telegram_update_dedup (
+      id boolean PRIMARY KEY DEFAULT true CHECK (id),
+      highest_processed_update_id bigint NOT NULL CHECK (highest_processed_update_id >= 0),
+      updated_at timestamptz NOT NULL DEFAULT now()
+    );
+ALTER TABLE outbox_events ADD COLUMN IF NOT EXISTS event_group text NULL;
+ALTER TABLE outbox_events ADD COLUMN IF NOT EXISTS owning_slice text NULL;
+ALTER TABLE outbox_events ADD COLUMN IF NOT EXISTS topic_key text NULL;
+ALTER TABLE outbox_events ADD COLUMN IF NOT EXISTS producer_source text NULL;
+ALTER TABLE outbox_events ADD COLUMN IF NOT EXISTS failure_reason text NULL;
+CREATE INDEX IF NOT EXISTS outbox_events_topic_pending_idx ON outbox_events (topic_key, created_at) WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS outbox_events_published_retention_idx ON outbox_events (published_at) WHERE status IN ('published', 'failed');
 INSERT INTO families (id, name, tag, family_type, color, state) VALUES ('00000000-0000-4000-8000-000000000008', 'Stale State', 'STATE', 'white', 'white', 'active');
 INSERT INTO families (id, name, tag, family_type, color, state)
 VALUES ('00000000-0000-4000-8000-000000000009', 'Государство', 'STATE', 'state', 'state', 'active')
@@ -664,6 +711,7 @@ DO $$
     family_1_id uuid;
     family_2_id uuid;
     congress_chat_id uuid;
+    audit_event_count integer;
     elder_character_id uuid;
     invited_character_id uuid;
     inviter_character_id uuid;
@@ -719,6 +767,44 @@ DO $$
     EXCEPTION WHEN foreign_key_violation THEN
       NULL;
     END;
+
+    INSERT INTO audit_events (actor_account_id, actor_character_id, action, reason_code, target_ref, metadata)
+    VALUES ('acc-audit-smoke', 'char-audit-smoke', 'admin.chat_search_performed', 'system_debug', 'admin:chat-search', '{"reason_code":"system_debug","result_count":1,"context_count":0}'::jsonb);
+    SELECT count(*) INTO audit_event_count
+    FROM audit_events
+    WHERE actor_account_id = 'acc-audit-smoke' AND action = 'admin.chat_search_performed';
+    IF audit_event_count <> 1 THEN
+      RAISE EXCEPTION 'audit event was not stored';
+    END IF;
+    BEGIN
+      INSERT INTO audit_events (actor_account_id, action, target_ref, metadata)
+      VALUES ('acc-audit-smoke', 'unsafe.audit', 'admin:unsafe', '{"body":"must-not-store"}'::jsonb);
+      RAISE EXCEPTION 'unsafe audit metadata was not rejected';
+    EXCEPTION WHEN check_violation THEN
+      NULL;
+    END;
+
+    INSERT INTO auth_sessions (session_id, account_id, telegram_user_id, created_at, expires_at, absolute_expires_at)
+    VALUES ('session-smoke', 'acc-session-smoke', 'tg-session-smoke', now(), now() + interval '24 hours', now() + interval '30 days');
+    IF NOT EXISTS (SELECT 1 FROM auth_sessions WHERE session_id = 'session-smoke' AND revoked_at IS NULL) THEN
+      RAISE EXCEPTION 'auth session was not stored';
+    END IF;
+    INSERT INTO telegram_update_dedup (id, highest_processed_update_id)
+    VALUES (true, 100)
+    ON CONFLICT (id) DO UPDATE SET highest_processed_update_id = EXCLUDED.highest_processed_update_id;
+    INSERT INTO telegram_update_dedup (id, highest_processed_update_id)
+    VALUES (true, 99)
+    ON CONFLICT (id) DO UPDATE
+    SET highest_processed_update_id = EXCLUDED.highest_processed_update_id
+    WHERE telegram_update_dedup.highest_processed_update_id < EXCLUDED.highest_processed_update_id;
+    IF NOT EXISTS (SELECT 1 FROM telegram_update_dedup WHERE highest_processed_update_id = 100) THEN
+      RAISE EXCEPTION 'telegram update high-watermark regressed';
+    END IF;
+    INSERT INTO outbox_events (event_type, aggregate_type, aggregate_id, payload, event_group, owning_slice, topic_key, producer_source)
+    VALUES ('character.status_updated', 'character.*', 'character:smoke', '{"character_id":"char-smoke","revision":1}'::jsonb, 'character.*', 'status-selection', 'character:char-smoke:self', 'db-verify');
+    IF NOT EXISTS (SELECT 1 FROM outbox_events WHERE topic_key = 'character:char-smoke:self' AND status = 'pending') THEN
+      RAISE EXCEPTION 'outbox event metadata was not stored';
+    END IF;
 
     INSERT INTO accounts (telegram_user_id) VALUES ('family-smoke-1') RETURNING id INTO account_1_id;
     INSERT INTO accounts (telegram_user_id) VALUES ('family-smoke-2') RETURNING id INTO account_2_id;
@@ -836,6 +922,21 @@ WHERE families.id IS DISTINCT FROM EXCLUDED.id
     END;
   END $$;
 SELECT PostGIS_Full_Version() AS postgis_full_version;
+DROP INDEX IF EXISTS outbox_events_published_retention_idx;
+DROP INDEX IF EXISTS outbox_events_topic_pending_idx;
+ALTER TABLE outbox_events DROP COLUMN IF EXISTS failure_reason;
+ALTER TABLE outbox_events DROP COLUMN IF EXISTS producer_source;
+ALTER TABLE outbox_events DROP COLUMN IF EXISTS topic_key;
+ALTER TABLE outbox_events DROP COLUMN IF EXISTS owning_slice;
+ALTER TABLE outbox_events DROP COLUMN IF EXISTS event_group;
+DROP TABLE IF EXISTS telegram_update_dedup;
+DROP INDEX IF EXISTS auth_sessions_telegram_user_active_idx;
+DROP INDEX IF EXISTS auth_sessions_account_active_idx;
+DROP TABLE IF EXISTS auth_sessions;
+DROP INDEX IF EXISTS audit_events_reason_created_at_idx;
+DROP INDEX IF EXISTS audit_events_action_created_at_idx;
+DROP INDEX IF EXISTS audit_events_actor_created_at_idx;
+DROP TABLE IF EXISTS audit_events;
 DROP INDEX IF EXISTS moderation_case_grants_actor_created_idx;
 DROP INDEX IF EXISTS moderation_case_grants_report_expiry_idx;
 DROP TRIGGER IF EXISTS moderation_case_grants_validate_report_scope_before_write ON moderation_case_grants;

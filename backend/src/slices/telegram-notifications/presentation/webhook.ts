@@ -30,6 +30,14 @@ export interface TelegramUpdateDeduplicator {
   markDispatchable(updateId: number): boolean;
 }
 
+export interface TelegramUpdateDedupSqlExecutor {
+  readonly query: (sql: string, params: readonly unknown[]) => Promise<unknown>;
+}
+
+export interface DurableTelegramUpdateDeduplicator {
+  markDispatchable(updateId: number): Promise<boolean>;
+}
+
 export type TelegramUpdateDispatcher = (update: TelegramWebhookUpdate) => void;
 
 export interface ErrorEnvelope {
@@ -104,6 +112,28 @@ export function createInMemoryTelegramUpdateDeduplicator(): TelegramUpdateDedupl
       return true;
     }
   };
+}
+
+export class PostgresTelegramUpdateDeduplicator implements DurableTelegramUpdateDeduplicator {
+  constructor(private readonly executor: TelegramUpdateDedupSqlExecutor) {}
+
+  async markDispatchable(updateId: number): Promise<boolean> {
+    const rows = await this.executor.query(
+      `INSERT INTO telegram_update_dedup (id, highest_processed_update_id, updated_at)
+       VALUES (true, $1, now())
+       ON CONFLICT (id) DO UPDATE
+       SET highest_processed_update_id = EXCLUDED.highest_processed_update_id,
+           updated_at = EXCLUDED.updated_at
+       WHERE telegram_update_dedup.highest_processed_update_id < EXCLUDED.highest_processed_update_id
+       RETURNING highest_processed_update_id`,
+      [updateId]
+    );
+    return Array.isArray(rows) && rows.length > 0;
+  }
+}
+
+export function createPostgresTelegramUpdateDeduplicator(executor: TelegramUpdateDedupSqlExecutor): DurableTelegramUpdateDeduplicator {
+  return new PostgresTelegramUpdateDeduplicator(executor);
 }
 
 export function isValidWebhookSecret(headers: TelegramWebhookRequest["headers"], expectedSecret: string | null): boolean {

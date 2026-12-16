@@ -59,4 +59,5 @@ Before implementing a table, task must state:
 - Baseline migration ownership is `platform`; it creates only shared infrastructure objects: `schema_migrations`, `operation_log`, and `outbox_events`.
 - `operation_log` supports the idempotency contract and keeps request hashes/result references, not sensitive request bodies.
 - `outbox_events` is durable infrastructure for same-transaction event recording; event payloads still require per-event allowlists from the security/platform contract before product slices emit events.
+- `0012_platform_durable_runtime_stores` adds durable runtime-store shape for `auth_sessions`, Telegram webhook update high-watermark (`telegram_update_dedup`), and outbox delivery metadata columns while keeping runtime pool wiring explicit and separate from default in-memory test stores.
 - Slice-specific domain tables MUST be introduced by their owning feature tasks and must name owning slice, sensitive fields, indexes, retention and audit/outbox implications.

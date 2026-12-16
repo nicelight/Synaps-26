@@ -46,6 +46,9 @@ export interface DistrictChatMessage {
   readonly chatId: string;
   readonly messageId: string;
   readonly authorCharacterId: string;
+  readonly authorPublic?: {
+    readonly nickname?: string | null;
+  } | null;
   readonly messageType: DistrictMessageType;
   readonly body: string;
   readonly createdAt: Date;
@@ -113,6 +116,7 @@ export function sendDistrictMessage(command: SendDistrictMessageCommand): SendDi
     chatId: district.chatId,
     messageId: command.request.message_id,
     authorCharacterId: actor.characterId,
+    authorPublic: command.authorPublic ?? null,
     messageType: command.request.message_type,
     body: command.request.body,
     createdAt: command.occurredAt

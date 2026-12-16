@@ -66,6 +66,16 @@ export interface ReadModerationContextMessagesResult {
   readonly auditEventDrafts: readonly AuditEventDraft[];
 }
 
+export interface PreparedModerationContextRead {
+  readonly grant: ModerationCaseGrantRecord;
+  readonly conversationId: string;
+  readonly from: Date;
+  readonly to: Date;
+  readonly cursor: string | null;
+  readonly limit: number;
+  readonly auditEventDrafts: readonly AuditEventDraft[];
+}
+
 export class ModerationContextQueryError extends Error {
   constructor(readonly code: string, message: string) {
     super(message);
@@ -86,6 +96,33 @@ export async function readModerationContextMessages(input: {
   readonly cursor?: string | null;
   readonly limit?: number | null;
 }): Promise<ReadModerationContextMessagesResult> {
+  const prepared = prepareModerationContextRead(input);
+  const adapter = input.adapters.find((candidate) => candidate.conversationType === input.conversationType);
+  if (!adapter) {
+    throw new ModerationContextQueryError("MODERATION_CONTEXT_SOURCE_UNSUPPORTED", "Conversation source is not supported for moderation context.");
+  }
+  const response = await readPreparedModerationContextMessages({ prepared, adapter, now: input.now });
+  return {
+    response,
+    auditEventDrafts: [{
+      ...prepared.auditEventDrafts[0],
+      payload: { ...prepared.auditEventDrafts[0].payload, result_count: response.messages.length }
+    }]
+  };
+}
+
+export function prepareModerationContextRead(input: {
+  readonly actor: SessionRbacContext | null;
+  readonly report: ReportRecord | null;
+  readonly grant: ModerationCaseGrantRecord | null;
+  readonly conversationType: ConversationType;
+  readonly conversationId: string;
+  readonly now: Date;
+  readonly from?: Date | null;
+  readonly to?: Date | null;
+  readonly cursor?: string | null;
+  readonly limit?: number | null;
+}): PreparedModerationContextRead {
   requirePermission(input.actor, "moderation.report.review");
   const actor = requireContextActor(input.actor);
   const grant = validateActiveGrant({ actor, report: input.report, grant: input.grant, now: input.now });
@@ -95,11 +132,6 @@ export async function readModerationContextMessages(input: {
   }
   if (input.conversationType !== grant.conversationType || !grant.conversationIds.includes(conversationId)) {
     throw new ModerationContextQueryError("CASE_GRANT_SCOPE_DENIED", "Conversation is outside the active case grant scope.");
-  }
-
-  const adapter = input.adapters.find((candidate) => candidate.conversationType === input.conversationType);
-  if (!adapter) {
-    throw new ModerationContextQueryError("MODERATION_CONTEXT_SOURCE_UNSUPPORTED", "Conversation source is not supported for moderation context.");
   }
 
   const window = effectiveWindow({ grant, from: input.from ?? null, to: input.to ?? null });
@@ -121,28 +153,42 @@ export async function readModerationContextMessages(input: {
     },
     occurredAt: input.now
   });
-  const rawMessages = await adapter.listMessages({
+
+  return {
+    grant,
     conversationId,
     from: window.from,
     to: window.to,
+    cursor: input.cursor ?? null,
     limit,
-    cursor: input.cursor ?? null
+    auditEventDrafts: [auditEventDraft]
+  };
+}
+
+export async function readPreparedModerationContextMessages(input: {
+  readonly prepared: PreparedModerationContextRead;
+  readonly adapter: ModerationContextMessagesAdapter;
+  readonly now: Date;
+}): Promise<AdminCaseChatMessagesResponse> {
+  const rawMessages = await input.adapter.listMessages({
+    conversationId: input.prepared.conversationId,
+    from: input.prepared.from,
+    to: input.prepared.to,
+    limit: input.prepared.limit,
+    cursor: input.prepared.cursor
   });
   const messages = rawMessages
-    .filter((message) => isInsideGrantScope({ message, grant, conversationId, now: input.now }))
-    .slice(0, limit)
+    .filter((message) => isInsideGrantScope({ message, grant: input.prepared.grant, conversationId: input.prepared.conversationId, now: input.now }))
+    .slice(0, input.prepared.limit)
     .map((message) => safeMessageDto(message, input.now));
 
   return {
-    response: {
-      grant_id: grant.grantId,
-      report_id: grant.reportId,
-      conversation_type: grant.conversationType,
-      conversation_id: conversationId,
-      messages,
-      next_cursor: rawMessages.length > limit ? messages.at(-1)?.message_id ?? null : null
-    },
-    auditEventDrafts: [{ ...auditEventDraft, payload: { ...auditEventDraft.payload, result_count: messages.length } }]
+    grant_id: input.prepared.grant.grantId,
+    report_id: input.prepared.grant.reportId,
+    conversation_type: input.prepared.grant.conversationType,
+    conversation_id: input.prepared.conversationId,
+    messages,
+    next_cursor: rawMessages.length > input.prepared.limit ? messages.at(-1)?.message_id ?? null : null
   };
 }
 

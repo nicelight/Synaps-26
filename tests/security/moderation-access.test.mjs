@@ -151,7 +151,6 @@ test("HTTP handler returns stable envelope for wrong grant scope", async () => {
     messageTo: new Date("2026-04-29T13:00:00.000Z"),
     now
   });
-
   const result = await backend.handleReadReportContextMessagesRequest({
     actor: moderator,
     params: { report_id: "report-http-context", grant_id: "grant-http-context" },
@@ -215,8 +214,54 @@ test("HTTP handler commits audit draft before returning context messages", async
   assert.equal(committedDrafts[0].auditType, "moderation.context_viewed");
   assert.equal(committedDrafts[0].payload.report_id, "report-http-audit");
   assert.equal(committedDrafts[0].payload.grant_id, "grant-http-audit");
-  assert.equal(committedDrafts[0].payload.result_count, 1);
+  assert.equal(committedDrafts[0].payload.result_count, null);
   assert.equal(committedDrafts[0].payload.body, undefined);
+});
+
+test("HTTP handler can persist context audit through injected audit store", async () => {
+  const report = backend.createReport({
+    reportId: "report-http-audit-store",
+    reporterCharacterId: "char-reporter",
+    targetCharacterId: "char-target",
+    reasonCode: "other",
+    description: "http audit store context",
+    conversationType: "glade",
+    conversationId: "glade-http-audit-store",
+    now
+  });
+  const grant = backend.createReportContextGrant({
+    grantId: "grant-http-audit-store",
+    report,
+    actorAccountId: "acc-mod",
+    actorRole: "moderator",
+    reasonCode: "report_review",
+    conversationType: "glade",
+    conversationIds: ["glade-http-audit-store"],
+    participantIds: ["char-reporter"],
+    messageFrom: new Date("2026-04-29T11:00:00.000Z"),
+    messageTo: new Date("2026-04-29T13:00:00.000Z"),
+    now
+  });
+  const auditStore = backend.createInMemoryAuditEventStore();
+
+  const result = await backend.handleReadReportContextMessagesRequest({
+    actor: moderator,
+    params: { report_id: "report-http-audit-store", grant_id: "grant-http-audit-store" },
+    query: { conversation_type: "glade", conversation_id: "glade-http-audit-store" },
+    findReport: () => report,
+    findGrant: () => grant,
+    auditStore,
+    adapters: [adapterFor("glade", [message({ conversationType: "glade", conversationId: "glade-http-audit-store", messageId: "msg-http-audit-store", body: "audited store body", createdAt: "2026-04-29T11:30:00.000Z" })])],
+    now,
+    traceId: "trace-audit-store"
+  });
+
+  assert.equal(result.status, 200);
+  assert.equal(result.body.messages[0].body, "audited store body");
+  assert.equal(auditStore.list().length, 1);
+  assert.equal(auditStore.list()[0].action, "moderation.context_viewed");
+  assert.equal(auditStore.list()[0].metadata.report_id, "report-http-audit-store");
+  assert.equal(auditStore.list()[0].metadata.body, undefined);
 });
 
 test("HTTP handler fails closed when audit commit fails", async () => {
@@ -244,6 +289,14 @@ test("HTTP handler fails closed when audit commit fails", async () => {
     now
   });
 
+  let auditFailAdapterCalled = false;
+  const auditFailAdapter = {
+    conversationType: "glade",
+    listMessages: () => {
+      auditFailAdapterCalled = true;
+      throw new Error("adapter must not be called when audit fails");
+    }
+  };
   const result = await backend.handleReadReportContextMessagesRequest({
     actor: moderator,
     params: { report_id: "report-http-audit-fail", grant_id: "grant-http-audit-fail" },
@@ -253,7 +306,7 @@ test("HTTP handler fails closed when audit commit fails", async () => {
     commitAuditEvents: () => {
       throw new Error("audit unavailable");
     },
-    adapters: [adapterFor("glade", [message({ conversationType: "glade", conversationId: "glade-http-audit-fail", messageId: "msg-http-audit-fail", body: "must not return", createdAt: "2026-04-29T11:30:00.000Z" })])],
+    adapters: [auditFailAdapter],
     now,
     traceId: "trace-audit-fail"
   });
@@ -263,6 +316,7 @@ test("HTTP handler fails closed when audit commit fails", async () => {
     error: { code: "MODERATION_REQUEST_INVALID", message: "Moderation request is invalid.", details: {} },
     trace_id: "trace-audit-fail"
   });
+  assert.equal(auditFailAdapterCalled, false);
 });
 
 function adapterFor(conversationType, records) {

@@ -20,6 +20,7 @@ FT-016 is extracted from `doc/EndpointMap.md` section 15 and PRD realtime/NFR se
 - Realtime uses `SSE` in MVP and is hidden behind `RealtimePublisher`.
 - Business rules do not live in transport layer.
 - Client reconnects with last received `event_id`.
+- Public `SseEventEnvelope` fields are `event_id`, `event_type`, `topic_key`, `payload`, `created_at` and optional `revision`; event payload `occurred_at` remains payload-specific, not the envelope timestamp.
 - Expired cursor returns resync-required behavior and client reloads current state via query endpoints.
 - Redis, queues and external brokers are not used in MVP.
 - Every emitted event type MUST have a per-event payload allowlist and topic authorization test before implementation; absent allowlist means the event-producing task is not `ready`.

@@ -1,4 +1,5 @@
 import { GeoZoneDomainError } from "../../geo-zones-and-spots/index.js";
+import { commitAuditDrafts, type AuditEventStore } from "../../../platform/audit/index.js";
 import { RbacError, type SessionRbacContext } from "../../../platform/rbac/index.js";
 import {
   adminMutateCityCommand,
@@ -22,7 +23,8 @@ import {
   type AdminGeoLocationsRepository
 } from "../application/admin-geo-locations.js";
 import {
-  searchAdminChatMessages,
+  prepareAdminChatSearchAccess,
+  readPreparedAdminChatSearchMessages,
   AdminChatSearchError,
   type AdminChatSearchAuditEventDraft,
   type AdminChatSearchConversationType,
@@ -64,13 +66,15 @@ export async function handleAdminChatSearchRequest(request: {
     readonly to?: string | null;
   };
   readonly repository: AdminChatSearchRepository;
-  readonly commitAuditEvents: (drafts: readonly AdminChatSearchAuditEventDraft[]) => void | Promise<void>;
+  readonly auditStore?: AuditEventStore | null;
+  readonly commitAuditEvents?: (drafts: readonly AdminChatSearchAuditEventDraft[]) => void | Promise<void>;
   readonly now?: Date;
   readonly traceId?: string;
 }): Promise<HandlerResult<AdminChatSearchResponse>> {
   try {
     const traceId = request.traceId ?? "admin-chat-search";
-    const result = await searchAdminChatMessages({
+    const now = request.now ?? new Date();
+    const prepared = prepareAdminChatSearchAccess({
       actor: request.actor ?? null,
       query: {
         reason_code: request.query.reason_code ?? null,
@@ -79,12 +83,12 @@ export async function handleAdminChatSearchRequest(request: {
         from: request.query.from ? parseQueryDate(request.query.from) : null,
         to: request.query.to ? parseQueryDate(request.query.to) : null
       },
-      repository: request.repository,
-      now: request.now ?? new Date(),
+      now,
       traceId
     });
-    await request.commitAuditEvents(result.auditEventDrafts);
-    return { status: 200, body: result.response };
+    await commitAuditDrafts({ drafts: prepared.auditEventDrafts, auditStore: request.auditStore, commitAuditEvents: request.commitAuditEvents });
+    const response = await readPreparedAdminChatSearchMessages({ prepared, repository: request.repository, now });
+    return { status: 200, body: response };
   } catch (error) {
     return adminErrorResult(error, request.traceId ?? "admin-chat-search");
   }

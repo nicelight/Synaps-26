@@ -2,6 +2,8 @@
 
 Статус: черновой контрактный скелет для spec layer.
 
+Implementation note: этот документ описывает целевой MVP API и остается шире текущего backend presentation runtime. Роуты, для которых в коде нет exported route metadata/handler, считаются `planned` или `foundation/contract-only`, а не доступным HTTP API. Текущие implemented route metadata проверяются lightweight contract test against this map.
+
 Этот документ не заменяет detailed specs. Он фиксирует первичную карту API, DTO, событий и идемпотентности, чтобы следующие спецификации не расходились по границам slices.
 
 ## 1. Общие правила API
@@ -48,6 +50,18 @@
 7. создание и вход в mini-game room.
 
 `operation_id` не обязателен для high-rate telemetry endpoints, например location reports. Для них сервер использует rate-limit, timestamps и собственную дедупликацию.
+
+### Success status codes
+
+Endpoint tables declare DTO shape; implemented route metadata/handlers must also keep a stable success status policy:
+
+```text
+200 OK: successful queries, updates, idempotent mutation replays and commands that return current resource state without creating a new top-level resource
+201 Created: commands that create a new top-level resource or operation record intended as a newly addressable resource
+204 No Content: commands that intentionally return no response body, for example logout
+```
+
+When a command returns a `ChatMessageResponse` for a message id supplied by the client request, MVP handlers may use `200 OK`; idempotency is carried by the response `idempotency` block.
 
 ### DTO names
 
@@ -109,15 +123,27 @@ created_at: timestamp
 revision: bigint
 ```
 
+### ChatMessageResponse
+
+```text
+...ChatMessageDto fields
+idempotency: { operation_id: uuid, replayed: boolean } | null
+```
+
+Chat send endpoints return the common message fields at the response top level. Slice-specific read history responses use `ChatMessagesResponse` with `messages: ChatMessageDto[]`.
+
 ### SseEventEnvelope
 
 ```text
 event_id: uuid
 event_type: string
+topic_key: string
 revision: bigint | null
 payload: object
 created_at: timestamp
 ```
+
+`topic_key` is public realtime routing metadata for the authorized SSE delivery path. It must follow topic authorization rules and must not embed raw coordinates, Telegram ids, secrets, private message text or search queries.
 
 ## 3. account-and-character-onboarding
 
@@ -126,6 +152,7 @@ created_at: timestamp
 | Method | Path | Auth | operation_id | Request DTO | Response DTO |
 | --- | --- | --- | --- | --- | --- |
 | POST | `/auth/telegram` | no session | no | `TelegramAuthRequest` | `AuthSessionResponse` |
+| POST | `/auth/logout` | account | no | none | no body (`204`) |
 | PATCH | `/characters/me/profile` | character | yes | `UpdateCharacterProfileRequest` | `CharacterProfileResponse` |
 | POST | `/characters/me/geo-consent` | character | yes | `SetGeoConsentRequest` | `OnboardingStateResponse` |
 | PATCH | `/characters/me/settings` | character | yes | `UpdateCharacterSettingsRequest` | `CharacterSettingsResponse` |
@@ -283,6 +310,7 @@ Owner annotation: `/admin/geo/*` endpoints are owned by `admin-geo-and-roles` pr
 | --- | --- | --- | --- | --- | --- |
 | POST | `/admin/geo/cities` | admin | yes | `CreateCityRequest` | `CityResponse` |
 | PATCH | `/admin/geo/cities/{city_id}` | admin | yes | `UpdateCityRequest` | `CityResponse` |
+| POST | `/admin/geo/cities/{city_id}/disable` | admin | yes | `DisableCityRequest` | `CityResponse` |
 | POST | `/admin/geo/districts` | admin | yes | `CreateDistrictRequest` | `DistrictResponse` |
 | PATCH | `/admin/geo/districts/{district_id}` | admin | yes | `UpdateDistrictRequest` | `DistrictResponse` |
 | POST | `/admin/geo/districts/{district_id}/disable` | admin | yes | `DisableDistrictRequest` | `DistrictResponse` |
@@ -488,6 +516,7 @@ FRIEND_REMOVE_PREMIUM_REQUIRED
 | POST | `/families` | character | yes | `CreateFamilyRequest` | `FamilyResponse` |
 | POST | `/families/{family_id}/invites` | elder | yes | `CreateFamilyInviteRequest` | `FamilyInviteResponse` |
 | POST | `/families/{family_id}/invites/{invite_id}/accept` | invited character | yes | `AcceptFamilyInviteRequest` | `FamilyMemberResponse` |
+| POST | `/families/{family_id}/invites/{invite_id}/reject` | invited character | yes | `RejectFamilyInviteRequest` | `FamilyInviteResponse` |
 | POST | `/families/{family_id}/leave-requests` | member | yes | `CreateFamilyLeaveRequest` | `FamilyMemberResponse` |
 | DELETE | `/families/{family_id}/leave-requests/me` | member | yes | `CancelFamilyLeaveRequest` | `FamilyMemberResponse` |
 | POST | `/families/{family_id}/votes` | elder | yes | `CreateFamilyVoteRequest` | `FamilyVoteResponse` |
@@ -519,6 +548,8 @@ For 5 founders, all 10 pairs must have `Friendship.state = established`.
 ```text
 family.created
 family.invite_created
+family.invite_rejected
+family.invite_expired
 family.member_joined
 family.leave_requested
 family.member_left
@@ -592,6 +623,7 @@ FAMILY_MEMBERSHIP_REQUIRED
 | Method | Path | Auth | operation_id | Request DTO | Response DTO |
 | --- | --- | --- | --- | --- | --- |
 | PATCH | `/admin/reports/{report_id}` | moderator/admin | yes | `UpdateReportStatusRequest` | `ReportResponse` |
+| POST | `/admin/reports/{report_id}/context-grants` | moderator/admin | yes | `CreateReportContextGrantRequest` | `ModerationCaseGrantResponse` |
 | PATCH | `/admin/accounts/{account_id}/roles` | admin | yes | `UpdateAccountRolesRequest` | `AccountResponse` |
 | PATCH | `/admin/characters/{character_id}/gender` | admin | yes | `AdminUpdateGenderRequest` | `CharacterProfileResponse` |
 | PATCH | `/admin/characters/{character_id}/enlightened` | admin | yes | `SetEnlightenedRequest` | `CharacterSocialStateResponse` |
