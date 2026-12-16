@@ -1,6 +1,6 @@
 # Deployment
 
-This is the minimal deploy recipe for the current backend runtime foundation. It is intentionally small: one Node app container and one PostgreSQL/PostGIS container.
+Рецепт локального запуска включает контейнеры Node.js и PostgreSQL/PostGIS. База доступна приложению по адресу `postgres:5432` внутри сети Compose. Порт базы на хосте остаётся свободен для уже запущенного PostgreSQL, а backend доступен по `127.0.0.1:3000`.
 
 ## Local Docker Smoke
 
