@@ -1,6 +1,6 @@
 ---
 description: Decision log и open questions для /prd bootstrap Synaps MVP.
-status: active
+status: archived
 ---
 # PRD Bootstrap Decision Log
 

@@ -43,13 +43,8 @@ source_of_truth:
 - Media messages must disappear from chat and server after `5 minutes`.
 
 ## UI verification
-- Prefer Playwright / agent-browser / CDP for UI flows when available
-- Store screenshots/videos/traces in .tasks/TASK-XXX/
-- In Memory Bank keep only links + short conclusions
-
-## Artifacts
-- screenshots/logs/videos → .tasks/TASK-XXX/
-- in Memory Bank store only links + conclusions
+- Prefer Playwright / agent-browser / CDP for UI flows when available.
+- Record the outcome and link to relevant evidence in the verification report.
 
 ## Current Harness Baseline
 - Current implementation uses Node's built-in `node:test` plus custom scripts in `tests/`.

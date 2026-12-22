@@ -331,7 +331,7 @@ Default task shape:
 - one owning slice;
 - one or two touched layers where possible;
 - explicit API/data/state boundary if crossing slices;
-- tests and verification evidence stored in `.tasks/TASK-<ID>/`;
+- verification tied to the acceptance criteria;
 - Memory Bank update when behavior or boundaries change.
 
 Do not start implementation from broad technical modules. Start from a PRD feature, acceptance scenario and owning slice.

@@ -24,12 +24,6 @@ source_of_truth:
 - Glade is not stored as `GeoZone`; districts and spots are stored as `GeoZone`.
 - Only active `social` and `trash` spots are visible to normal users in MVP.
 
-## Features
-- [.memory-bank/features/FT-001-account-and-character-onboarding.md](../features/FT-001-account-and-character-onboarding.md): onboarding, Account/Character split, geo consent and starting status.
-- [.memory-bank/features/FT-002-map-presence.md](../features/FT-002-map-presence.md): map beams, nearby characters, location settings and geo validation.
-- [.memory-bank/features/FT-003-status-selection.md](../features/FT-003-status-selection.md): preset and custom status rules.
-- [.memory-bank/features/FT-004-geo-zones-and-spots.md](../features/FT-004-geo-zones-and-spots.md): districts, spots and GeoZone foundation.
-
 ## Constraints / Invariants
 - Backend owns all geo rules.
 - Sensitive location data must not be logged.

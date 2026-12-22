@@ -720,7 +720,7 @@ service_moderation
 critical_social
 ```
 
-Detailed notification list is defined by `.memory-bank/features/FT-015-telegram-notifications.md` and `.memory-bank/contracts/security-and-platform.md`; unknown categories or triggers must not send Telegram notifications.
+The [Telegram notification contract](../.memory-bank/contracts/security-and-platform.md#telegram-notification-contract) defines the allowed categories and triggers. Only listed triggers may send notifications.
 
 ## 15. realtime-sse
 
@@ -768,6 +768,6 @@ REALTIME_VIEWPORT_INVALID
 1. Exact JSON schema for every DTO.
 2. Exact serializer JSON schemas for SSE payloads remain open; initial event groups, payload allowlists and topic authorization are defined by `.memory-bank/contracts/security-and-platform.md` as `EventPayloadSpec` rows.
 3. Exact chat search indexes and admin search UX; admin search policy is closed by `.memory-bank/contracts/security-and-platform.md` and `.memory-bank/runbooks/moderation-case-access.md`.
-4. Exact Telegram notification list is closed for MVP by `.memory-bank/features/FT-015-telegram-notifications.md`; future expansion requires a spec update.
+4. The [Telegram notification contract](../.memory-bank/contracts/security-and-platform.md#telegram-notification-contract) defines the MVP list. Future expansion requires a spec update.
 5. Exact Telegram/WebView behavior for background location.
 6. Exact retention behavior for text history after user-visible chat deletion.

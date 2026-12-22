@@ -9,15 +9,7 @@ status: active
 - [.memory-bank/mbb/index.md](mbb/index.md): Правила ведения Memory Bank (MBB).
 - [.memory-bank/product.md](product.md): Продукт (C4 L1).
 - [.memory-bank/requirements.md](requirements.md): Требования + RTM.
-- [.memory-bank/spec-backlog.md](spec-backlog.md): Backlog недостающих спецификаций перед task generation.
 - [.memory-bank/epics/index.md](epics/index.md): Эпики (C4 L2).
-- [.memory-bank/features/index.md](features/index.md): Фичи (C4 L3).
-- [.memory-bank/tasks/backlog.md](tasks/backlog.md): Backlog router, scheduler status and ready queue.
-- [.memory-bank/tasks/backlog-w0.md](tasks/backlog-w0.md): W0 foundation/prerequisite task cards.
-- [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): W1 account/onboarding, map, status and geo task cards.
-- [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md): W2 chat, friendship, family and congress task cards.
-- [.memory-bank/tasks/backlog-w3.md](tasks/backlog-w3.md): W3 moderation, admin, mini-game, Telegram notification and realtime task cards.
-- [.memory-bank/tasks/plans/index.md](tasks/plans/index.md): Router for feature implementation plans `IMPL-FT-001` through `IMPL-FT-016`.
 
 - [.memory-bank/spec-index.md](spec-index.md): Реестр normative docs и маршрутизация по source-of-truth.
 - [.memory-bank/glossary.md](glossary.md): Общий словарь терминов и доменных значений.
@@ -35,8 +27,7 @@ status: active
 - [doc/EndpointMap.md](../doc/EndpointMap.md): MVP v0 API/DTO/event skeleton.
 - [doc/DEPLOYMENT.md](../doc/DEPLOYMENT.md): minimal Docker/Compose deploy smoke recipe and CI gates.
 - [Геймдизайн из Synaps 25](../doc/game-design/README.md) дополняет планы после MVP. Полные исходники сохранены в Git-ветке `archive/synaps-25`.
-- [.protocols/PRD-BOOTSTRAP/plan.md](../.protocols/PRD-BOOTSTRAP/plan.md): План текущего PRD bootstrap.
-- [.protocols/PRD-BOOTSTRAP/decision-log.md](../.protocols/PRD-BOOTSTRAP/decision-log.md): Decisions, assumptions and open questions.
+- [История первоначального разбора PRD](../.protocols/PRD-BOOTSTRAP/decision-log.md).
 
 - [.memory-bank/contracts/](contracts/): Контракты и boundary specs (prefer when present).
 - [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md): security/platform contract for auth, privacy, RBAC, retention, idempotency, outbox/SSE and errors.

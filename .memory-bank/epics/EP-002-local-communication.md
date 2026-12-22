@@ -21,11 +21,6 @@ source_of_truth:
 - Whisper content is hidden from normal users and available to moderators only as operational access.
 - District chat write access requires current verified location inside the district.
 
-## Features
-- [.memory-bank/features/FT-005-glade-chat.md](../features/FT-005-glade-chat.md): public local conversations and glade visibility.
-- [.memory-bank/features/FT-006-whisper-chat.md](../features/FT-006-whisper-chat.md): private one-to-one chat within glade.
-- [.memory-bank/features/FT-007-district-chat.md](../features/FT-007-district-chat.md): persistent district chat by verified location.
-
 ## Constraints / Invariants
 - Chat message text limit is `4096` characters.
 - Media messages expire from chat and server after `5` minutes.

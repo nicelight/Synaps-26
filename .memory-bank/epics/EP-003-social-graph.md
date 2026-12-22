@@ -20,9 +20,6 @@ source_of_truth:
 - Friendship confirmation requires `verified_location` freshness <= `10 sec` and distance <= `5 m`.
 - Non-premium users cannot remove friends directly without admin path.
 
-## Features
-- [.memory-bank/features/FT-008-friendship.md](../features/FT-008-friendship.md): friendship progress and handshake-distance confirmation.
-
 ## Constraints / Invariants
 - Handshake distance is not glade distance.
 - Friendship is a bidirectional social relationship between characters.

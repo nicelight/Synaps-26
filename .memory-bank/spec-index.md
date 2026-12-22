@@ -27,10 +27,6 @@ source_of_truth:
 
 ## Product Decomposition
 - [.memory-bank/epics/index.md](epics/index.md): L2 MVP epics.
-- [.memory-bank/features/index.md](features/index.md): L3 MVP features.
-- [.memory-bank/spec-backlog.md](spec-backlog.md): missing spec backlog and priorities before implementation task generation.
-- [.memory-bank/tasks/backlog.md](tasks/backlog.md): L4 backlog router, scheduler status and wave task-card entrypoint.
-- [.memory-bank/tasks/plans/index.md](tasks/plans/index.md): L4 implementation plan router for `IMPL-FT-001` through `IMPL-FT-016`.
 
 ## Input Artifacts
 - [doc/PRD.md](../doc/PRD.md): рабочий PRD MVP.

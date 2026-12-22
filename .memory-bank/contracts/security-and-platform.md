@@ -172,7 +172,7 @@ source_of_truth:
 - Location-related tests MUST assert that public events do not contain `verified_location`, exact coordinates or raw report inputs.
 - Chat-related tests MUST assert that nonparticipants and staff without a grant cannot receive private content.
 - Auth/platform tests MUST assert that raw `initData`, secrets and session tokens never appear in outbox, SSE, notification, audit delivery payloads or error details.
-- A task that cannot satisfy this checklist MUST remain `blocked` and record the missing spec in `.memory-bank/spec-backlog.md`.
+- If a change cannot satisfy this checklist, record the missing requirement in the relevant specification before implementation.
 
 ## Telegram Notification Contract
 - Status: approved MVP matrix for `TASK-W0-007`; this contract closes the previous open exact-notification-list gap for MVP implementation.

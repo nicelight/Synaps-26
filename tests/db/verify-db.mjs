@@ -1,13 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
 await loadDotEnv(path.join(root, ".env"));
 const backend = await import(pathToFileURL(path.join(root, "dist/backend/src/index.js")).href);
-const artifactPath = path.join(root, ".tasks", "TASK-W0-002", "db-verify-result.json");
-const sqlFilePath = path.join(root, ".tasks", "TASK-W0-002", "db-verify.sql");
+const artifactDirectory = path.join(root, "dist", "db-verify");
+const artifactPath = path.join(artifactDirectory, "db-verify-result.json");
+const sqlFilePath = path.join(artifactDirectory, "db-verify.sql");
+await mkdir(artifactDirectory, { recursive: true });
 const familyFoundationSeedStatement = backend.familyFoundationSeedSql.join(";\n");
 
 let config;

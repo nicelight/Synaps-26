@@ -1,6 +1,6 @@
 ---
 description: План bootstrap-процесса /prd для переноса PRD Synaps MVP в Memory Bank.
-status: active
+status: archived
 ---
 # PRD Bootstrap Plan
 

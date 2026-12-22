@@ -22,11 +22,6 @@ source_of_truth:
 - Leave request lasts `7` days and can be cancelled before completion.
 - Family decisions are blocked when council composition is invalid.
 
-## Features
-- [.memory-bank/features/FT-009-family-foundation.md](../features/FT-009-family-foundation.md): family creation, membership and leave flow.
-- [.memory-bank/features/FT-010-family-governance.md](../features/FT-010-family-governance.md): elder voting and council validity.
-- [.memory-bank/features/FT-011-congress-chat.md](../features/FT-011-congress-chat.md): family-only congress chat.
-
 ## Constraints / Invariants
 - Domain term is `Family`; product term is `Семья`.
 - MVP uses `state` and `white` family types; `gray` is reserved.

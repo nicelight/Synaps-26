@@ -4,4 +4,3 @@
 node_modules/
 dist/
 coverage/
-.tasks/**/db-verify-result.json

@@ -1,6 +1,6 @@
 # Bug Findings
 
-Сводка по результатам 10 углубленных ревью проекта. Детальные отчеты лежат в `.tasks/PROJECT-REVIEW/review-*.md`.
+Сводка по результатам 10 углубленных ревью проекта. Детальные отчёты сохранены в истории Git.
 
 ## Критичные проблемы
 
@@ -144,13 +144,13 @@
 
 ## Детальные отчеты
 
-- `.tasks/PROJECT-REVIEW/review-01-spec-consistency.md`
-- `.tasks/PROJECT-REVIEW/review-02-architecture-boundaries.md`
-- `.tasks/PROJECT-REVIEW/review-03-security-auth-rbac.md`
-- `.tasks/PROJECT-REVIEW/review-04-data-persistence.md`
-- `.tasks/PROJECT-REVIEW/review-05-api-contracts.md`
-- `.tasks/PROJECT-REVIEW/review-06-frontend-runtime.md`
-- `.tasks/PROJECT-REVIEW/review-07-tests-quality.md`
-- `.tasks/PROJECT-REVIEW/review-08-realtime-events.md`
-- `.tasks/PROJECT-REVIEW/review-09-admin-moderation.md`
-- `.tasks/PROJECT-REVIEW/review-10-production-readiness.md`
+- [review-01-spec-consistency](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-01-spec-consistency.md)
+- [review-02-architecture-boundaries](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-02-architecture-boundaries.md)
+- [review-03-security-auth-rbac](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-03-security-auth-rbac.md)
+- [review-04-data-persistence](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-04-data-persistence.md)
+- [review-05-api-contracts](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-05-api-contracts.md)
+- [review-06-frontend-runtime](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-06-frontend-runtime.md)
+- [review-07-tests-quality](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-07-tests-quality.md)
+- [review-08-realtime-events](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-08-realtime-events.md)
+- [review-09-admin-moderation](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-09-admin-moderation.md)
+- [review-10-production-readiness](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.tasks/PROJECT-REVIEW/review-10-production-readiness.md)

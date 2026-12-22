@@ -22,13 +22,6 @@ source_of_truth:
 - Mini-game room/session foundation uses `verified_location` and trust warnings.
 - SSE reconnects by cursor and triggers resync when cursor is too old.
 
-## Features
-- [.memory-bank/features/FT-012-moderation-and-safety.md](../features/FT-012-moderation-and-safety.md): reports, blocks and case-bound moderation context.
-- [.memory-bank/features/FT-013-admin-geo-and-roles.md](../features/FT-013-admin-geo-and-roles.md): admin geo, roles and character admin changes.
-- [.memory-bank/features/FT-014-local-minigame-foundation.md](../features/FT-014-local-minigame-foundation.md): room/session foundation and trust warnings.
-- [.memory-bank/features/FT-015-telegram-notifications.md](../features/FT-015-telegram-notifications.md): Telegram webhook and notification categories.
-- [.memory-bank/features/FT-016-realtime-sse.md](../features/FT-016-realtime-sse.md): SSE subscriptions and publisher boundary.
-
 ## Constraints / Invariants
 - Important mutations use `operation_id`.
 - Sensitive admin and moderator actions must be audited.

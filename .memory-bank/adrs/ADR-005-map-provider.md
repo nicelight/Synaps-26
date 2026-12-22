@@ -5,7 +5,7 @@ owner: architecture
 last_updated: 2026-04-28
 source_of_truth:
   - .memory-bank/adrs/ADR-005-map-provider.md
-  - .memory-bank/features/FT-002-map-presence.md
+  - .memory-bank/requirements.md
   - doc/ARCHITECTURE.md
 ---
 # ADR-005: Map Provider For MapLibre MVP

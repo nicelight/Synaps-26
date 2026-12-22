@@ -50,32 +50,32 @@ source_of_truth:
 - Microservices, Redis, queues and external event brokers for MVP.
 
 ## Traceability (RTM)
-| REQ | Epic | Feature | Test | Lifecycle |
-|---|---|---|---|---|
-| REQ-001 | EP-001 | FT-002 | e2e: mini app opens map first | planned |
-| REQ-002 | EP-001 | FT-001 | integration: account/character creation | planned |
-| REQ-003 | EP-001 | FT-001 | e2e: onboarding cannot skip required steps; integration: initial wanderer/provisional state | planned |
-| REQ-004 | EP-001 | FT-002 | e2e: map renders beams not avatars | planned |
-| REQ-005 | EP-001 | FT-002 | integration: map viewport limit and density | planned |
-| REQ-006 | EP-001 | FT-002 | unit/integration: display vs verified location rules | planned |
-| REQ-007 | EP-001 | FT-002 | unit: location anti-cheat decisions | planned |
-| REQ-008 | EP-001 | FT-003 | e2e: preset/custom status gate | planned |
-| REQ-009 | EP-002 | FT-005 | integration: glade visibility and participation | planned |
-| REQ-010 | EP-002 | FT-006 | integration: whisper proximity and access | planned |
-| REQ-011 | EP-002 | FT-007 | integration: district write access by verified location | planned |
-| REQ-012 | EP-001 | FT-004 | e2e: social/trash spots visible, other types hidden | planned |
-| REQ-013 | EP-003 | FT-008 | integration: friendship progress and handshake | planned |
-| REQ-014 | EP-004 | FT-009 | integration: founder full-mesh and location checks | planned |
-| REQ-015 | EP-004 | FT-010 | unit/integration: family vote state rules | planned |
-| REQ-016 | EP-004 | FT-011 | integration: congress access control | verified |
-| REQ-017 | EP-005 | FT-012 | integration: reports, blocks and moderator context | planned |
-| REQ-018 | EP-001, EP-005 | FT-004, FT-012, FT-013 | e2e: admin geo/roles/report/family-review operations | planned |
-| REQ-019 | EP-005 | FT-014 | integration: mini-game room/session foundation | planned |
-| REQ-020 | EP-005 | FT-015 | integration: Telegram webhook/notification categories | planned |
-| REQ-021 | EP-001..EP-005 | FT-001..FT-015 | integration: operation idempotency and outbox | planned |
-| REQ-022 | EP-001..EP-005 | FT-016 | integration: SSE reconnect/resync | planned |
-| REQ-023 | EP-001..EP-005 | FT-001..FT-016 | contract: API error envelope | planned |
-| REQ-024 | EP-001, EP-005 | FT-002, FT-012, FT-013 | security: sensitive logging and retention checks | planned |
-| REQ-025 | EP-001 | FT-002 | integration: character settings defaults and allowed ranges | planned |
-| REQ-026 | EP-002, EP-005 | FT-005, FT-012, FT-013 | contract/security: admin chat search scope, audit and retention | planned |
-| REQ-027 | EP-001..EP-005 | FT-001..FT-016 | contract: security-and-platform checklist before implementation | planned |
+| REQ | Epic | Test | Lifecycle |
+|---|---|---|---|
+| REQ-001 | EP-001 | e2e: mini app opens map first | planned |
+| REQ-002 | EP-001 | integration: account/character creation | planned |
+| REQ-003 | EP-001 | e2e: onboarding cannot skip required steps; integration: initial wanderer/provisional state | planned |
+| REQ-004 | EP-001 | e2e: map renders beams not avatars | planned |
+| REQ-005 | EP-001 | integration: map viewport limit and density | planned |
+| REQ-006 | EP-001 | unit/integration: display vs verified location rules | planned |
+| REQ-007 | EP-001 | unit: location anti-cheat decisions | planned |
+| REQ-008 | EP-001 | e2e: preset/custom status gate | planned |
+| REQ-009 | EP-002 | integration: glade visibility and participation | planned |
+| REQ-010 | EP-002 | integration: whisper proximity and access | planned |
+| REQ-011 | EP-002 | integration: district write access by verified location | planned |
+| REQ-012 | EP-001 | e2e: social/trash spots visible, other types hidden | planned |
+| REQ-013 | EP-003 | integration: friendship progress and handshake | planned |
+| REQ-014 | EP-004 | integration: founder full-mesh and location checks | planned |
+| REQ-015 | EP-004 | unit/integration: family vote state rules | planned |
+| REQ-016 | EP-004 | integration: congress access control | verified |
+| REQ-017 | EP-005 | integration: reports, blocks and moderator context | planned |
+| REQ-018 | EP-001, EP-005 | e2e: admin geo/roles/report/family-review operations | planned |
+| REQ-019 | EP-005 | integration: mini-game room/session foundation | planned |
+| REQ-020 | EP-005 | integration: Telegram webhook/notification categories | planned |
+| REQ-021 | EP-001..EP-005 | integration: operation idempotency and outbox | planned |
+| REQ-022 | EP-001..EP-005 | integration: SSE reconnect/resync | planned |
+| REQ-023 | EP-001..EP-005 | contract: API error envelope | planned |
+| REQ-024 | EP-001, EP-005 | security: sensitive logging and retention checks | planned |
+| REQ-025 | EP-001 | integration: character settings defaults and allowed ranges | planned |
+| REQ-026 | EP-002, EP-005 | contract/security: admin chat search scope, audit and retention | planned |
+| REQ-027 | EP-001..EP-005 | contract: security-and-platform checklist before implementation | planned |

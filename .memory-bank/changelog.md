@@ -4,6 +4,9 @@ status: active
 ---
 # Changelog
 
+## [2026-12-16] Очистка чернового планирования
+- Карточки FT и TASK, прежний бэклог, планы и отчёты удалены из рабочей копии. [История до очистки](https://github.com/nicelight/Synaps-26/tree/55f1dc184e96316036cef33a49a3db7920ffbd41)
+
 ## [2026-04-29] PROJECT-FIXES Platform Durable Runtime Stores
 - Added minimal Postgres-shaped durable store boundaries for auth sessions, Telegram webhook update high-watermark deduplication and outbox event metadata while preserving in-memory stores as default/test implementations.
 - Added `0012_platform_durable_runtime_stores` migration shape for `auth_sessions`, `telegram_update_dedup` and missing outbox delivery metadata columns.
@@ -139,7 +142,7 @@ status: active
 ## [2026-04-29] TASK-FT013-001 Admin RBAC And Role Changes
 - Added `admin-geo-and-roles` application/presentation foundation for session-RBAC admin account role updates with actor-scoped `operation_id` idempotency, safe `account.roles_updated` outbox drafts and admin audit drafts.
 - Added admin geo city/district/spot mutation foundation that reuses FT-004 district/spot validation before audit/outbox drafting; no persistence migration, Web Admin UI, admin character special-field mutation or broad chat search was added.
-- Added `tests/admin/admin-geo-and-roles.test.mjs` plus `npm run test:admin`; updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](tasks/backlog-w3.md), [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md) and [.memory-bank/testing/index.md](testing/index.md). `TASK-FT013-001` moved to `done`; `TASK-FT013-002` and `TASK-FT013-003` moved to `ready`.
+- Added `tests/admin/admin-geo-and-roles.test.mjs` plus `npm run test:admin`; updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w3.md), [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md) and [.memory-bank/testing/index.md](testing/index.md). `TASK-FT013-001` moved to `done`; `TASK-FT013-002` and `TASK-FT013-003` moved to `ready`.
 - Verification: `npm run lint`, `npm run typecheck` and `npm test` passed; DB verify was skipped because no DB migration/schema changed.
 
 ## [2026-04-29] TASK-FT012-003 Red-Fix Audited Context Reads
@@ -151,13 +154,13 @@ status: active
 ## [2026-04-29] TASK-FT012-003 Moderator Report Context Grants
 - Added `moderation-and-safety` application/presentation support for case/grant-bound moderator context retrieval: active report-context grants are revalidated for actor, role, TTL, report status, conversation scope and retention window before any message DTO is returned.
 - Added safe per-source adapter tests across glade, whisper, district and congress contexts; DTOs redact exact location/auth data and expired media URLs, while successful access returns a `moderation.context_viewed` audit draft.
-- Added `npm run test:security` and wired it into `npm test`; updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](tasks/backlog-w3.md) and [.memory-bank/testing/index.md](testing/index.md): `TASK-FT012-003` moved to `done`.
+- Added `npm run test:security` and wired it into `npm test`; updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w3.md) and [.memory-bank/testing/index.md](testing/index.md): `TASK-FT012-003` moved to `done`.
 - Verification: targeted build/security/moderation tests plus `npm run lint`, `npm run typecheck` and `npm test` passed; DB verify was not run because no DB migration/schema change was introduced.
 
 ## [2026-04-29] TASK-FT012-002 Blocks And Map Visibility Contract
 - Added moderation block-graph visibility decision semantics for active viewer/candidate blocks, removed blocks and shared-conversation exceptions.
 - Updated `map-presence` viewport visibility hooks so blocked characters are hidden from map results unless the candidate is already in a shared conversation with the viewer; no broad chat search or staff browsing surface was added.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](tasks/backlog-w3.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT012-002` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w3.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT012-002` moved to `done`.
 - Verification: targeted build/tests passed during implementation; full gates recorded in `.protocols/TASK-FT012-002/verification.md`.
 
 ## [2026-04-29] TASK-FT012-001 Red-Fix Report Context Grant Scope
@@ -169,13 +172,13 @@ status: active
 ## [2026-04-29] TASK-FT012-001 Reports Domain And API
 - Added `moderation-and-safety` domain/application/presentation contracts for reports, blocks/unblocks, moderator report status and bounded report-context grant foundation with actor-scoped `operation_id`, safe `report.*`/`character.*` outbox drafts and audit-event drafts.
 - Added minimal platform RBAC session helpers and moderation-owned migration `0010_moderation_and_safety` for `reports`, `character_blocks` and `moderation_case_grants`; broad chat search and break-glass UI remain absent.
-- Added moderation unit/integration/event/security/e2e coverage and updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](tasks/backlog-w3.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT012-001` moved to `done`; `TASK-FT012-002` and `TASK-FT012-003` promoted to `ready`.
+- Added moderation unit/integration/event/security/e2e coverage and updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w3.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT012-001` moved to `done`; `TASK-FT012-002` and `TASK-FT012-003` promoted to `ready`.
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run db:verify` passed.
 
 ## [2026-04-29] TASK-FT001-003 Onboarding UI Flow
 - Added `frontend/src/features/onboarding/**` for Telegram Mini App onboarding/auth integration: `/api/v1/auth/telegram` cookie-session handoff, required profile/geo/status flow state, safe error rendering, geo-denial copy/animation and mobile safe-area HTML/CSS.
 - Added `tests/e2e/onboarding/onboarding-flow.test.mjs` covering blocked map access until onboarding completion, cookie credentials without bearer/local token storage, snake_case `operation_id` compatibility, starting status command integration and safe errors.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT001-003` moved to `done`; ready queue now excludes FT-001 onboarding.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT001-003` moved to `done`; ready queue now excludes FT-001 onboarding.
 - `npm run lint`, `npm run typecheck` and `npm test` passed.
 
 ## [2026-04-29] TASK-W0-010 Telegram Cookie Session Unblocker
@@ -193,7 +196,7 @@ status: active
 ## [2026-04-29] TASK-FT010-002 Family Governance UI
 - Added `frontend/src/features/family-governance/**` for mobile-first Telegram Mini App governance UI state: elder-only proposals/ballots, council validity, threshold copy, terminal vote history and injected-client ballot command requiring `operation_id`.
 - Added `tests/e2e/family-governance/family-governance-ui.test.mjs` covering elder-only UI, blocked council restore flow, terminal states, safe command payload and no private location/auth/direct-geolocation leaks.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md): `TASK-FT010-002` moved to `done` after UI-scope verification PASS; task-card/backend-scope drift is recorded in `.protocols/TASK-FT010-002/context.md`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md): `TASK-FT010-002` moved to `done` after UI-scope verification PASS; task-card/backend-scope drift is recorded in `.protocols/TASK-FT010-002/context.md`.
 - `npm run lint`, `npm run typecheck` and `npm test` passed.
 
 ## [2026-04-29] TASK-FT009-003 Red-Fix System Family Seed Determinism
@@ -205,7 +208,7 @@ status: active
 ## [2026-04-29] TASK-FT009-003 Backend System Family Seed
 - Added family-foundation-owned seed SQL for the `Государство` system family as `state`, exposed through `backend/src/db/seeds/family-foundation.ts` and backend exports.
 - Added deterministic integration/DB verification coverage proving the seed contract and that new MVP family creation defaults to `white`.
-- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md): `TASK-FT009-003` moved to `done` after full task-card verification PASS.
+- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md): `TASK-FT009-003` moved to `done` after full task-card verification PASS.
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run db:verify` passed.
 
 ## [2026-04-29] TASK-FT009-003 Family UI Scope
@@ -228,7 +231,7 @@ status: active
 - Added backend `congress-chat` domain/application contracts for persistent congress chats/messages, active family/member/elder access, leave/elder-status revocation, history reads and actor-scoped `operation_id` idempotent send.
 - Added safe `congress.message_sent` outbox draft coverage under the approved `congress.*` EventPayloadSpec and narrowed the FT-011/REQ-016 docs to active family elders per task scope.
 - Added congress-chat-owned migration `0009_congress_chat` for `congress_chats` and `congress_chat_messages`; DB verifier now uses a generated SQL file to avoid Windows command-line length limits.
-- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md): `TASK-FT011-001` moved to `done` after verification PASS.
+- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md): `TASK-FT011-001` moved to `done` after verification PASS.
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run db:verify` passed.
 
 ## [2026-04-29] TASK-FT010-001 Red-Fix Restore Elder Target
@@ -241,7 +244,7 @@ status: active
 - Added backend `family-governance` domain/application contracts for elder-only family proposals/ballots, vote lifecycle, `4 of 5` normal and elder-removal thresholds, `3 of 5` member-removal threshold, blocked decisions with incomplete council and unanimous remaining-elder restoration.
 - Added actor-scoped `operation_id` idempotency and safe `family.vote_*` outbox draft coverage under the approved `family.*` EventPayloadSpec.
 - Added family-governance-owned migration `0008_family_governance` for `family_votes` and `family_vote_ballots` persistence.
-- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md): `TASK-FT010-001` moved to `done` after verification PASS.
+- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md): `TASK-FT010-001` moved to `done` after verification PASS.
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run db:verify` passed.
 
 ## [2026-04-29] TASK-FT009-002 Family Invites And Leave Flow
@@ -249,7 +252,7 @@ status: active
 - Extended safe `family.*` outbox draft coverage for `family.invite_created`, `family.member_joined`, `family.leave_requested` and `family.member_left` using the existing EventPayloadSpec allowlist.
 - Extended family migration `0007_family_foundation` with `family_invites` and `leave_cancelled_at` persistence support.
 - Red-fix follow-up: active elder leave blocking now ignores removed elder rows; DB persistence enforces one active/leaving membership per character and one pending invite per family/character; reject/expire commands now emit `family.invite_rejected` and `family.invite_expired` under the approved `family.*` EventPayloadSpec.
-- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md): `TASK-FT009-002` moved to `done` after verification PASS.
+- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md): `TASK-FT009-002` moved to `done` after verification PASS.
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run db:verify` passed.
 
 ## [2026-04-29] TASK-AUTONOMOUS-SCHEDULER-REFRESH-06
@@ -262,13 +265,13 @@ status: active
 - Added family-owned migration `0007_family_foundation` for `families`, `family_members` and `family_elders`.
 - Added unit/integration/EventPayloadSpec tests for location privacy, idempotent `operation_id` create and safe `family.created` outbox payloads.
 - Red-fix follow-up: `createFamilyCommand` now rejects non-founder actors; founder confirmation times must be current to `now` and not stale/future even with fresh evidence; `family_elders` migration now enforces same-family active membership at the DB boundary with regression coverage.
-- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md): `TASK-FT009-001` moved to `done`; direct downstream family/governance/congress cards moved to `ready` where dependencies are now closed.
+- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md): `TASK-FT009-001` moved to `done`; direct downstream family/governance/congress cards moved to `ready` where dependencies are now closed.
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run db:verify` passed.
 
 ## [2026-04-29] TASK-FT008-003 Friendship UI And Admin Removal Hook
 - Added local `frontend/src/features/friendship/**` Mini App friendship render model with progress UI, locked/unlocked CTA, injected request/confirm contracts requiring `operation_id`, handshake distance/freshness copy and disabled contract-only admin removal hook.
 - Added `tests/e2e/friendship/friendship-ui.test.mjs` for progress UI, handshake command payloads/error copy, no raw coordinate exposure and non-premium/admin removal denial.
-- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md): `TASK-FT008-003` moved to `done`; `TASK-FT009-001` moved to `ready` after dependencies closed.
+- Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md), [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md): `TASK-FT008-003` moved to `done`; `TASK-FT009-001` moved to `ready` after dependencies closed.
 - `npm run lint`, `npm run typecheck` and `npm test` passed.
 - Red-fix follow-up: admin removal now ignores frontend `backendEnabled` while backend/admin foundation is absent; handshake start now requires a progress-unlock token derived from unlocked UI state; bypass regression tests pass.
 
@@ -290,7 +293,7 @@ status: active
 - Added ADR index/decisions, state-machine baseline, guides router, moderation access and secret rotation runbooks, plus retention/session/SSE payload details.
 
 ## [2026-04-28] Spec gap hardening
-- Added [.memory-bank/spec-backlog.md](spec-backlog.md): prioritized missing-spec backlog before implementation tasks.
+- Added [.memory-bank/spec-backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/spec-backlog.md): prioritized missing-spec backlog before implementation tasks.
 - Added [.memory-bank/architecture/slice-boundaries.md](architecture/slice-boundaries.md): slice ownership, dependency order and integration task rules.
 - Added API, mutation/idempotency/outbox and data-model contracts under `.memory-bank/contracts/`.
 - Added [.memory-bank/testing/feature-gates.md](testing/feature-gates.md): per-feature minimum verification gates.
@@ -320,7 +323,7 @@ status: active
 - Added minimal Node.js + TypeScript project skeleton for backend, Mini App frontend and Web Admin frontend source roots.
 - Added backend modular monolith slice/platform/db roots aligned with `doc/ARCHITECTURE.md`.
 - Added smoke verification for workspace scripts and compiled module imports; `npm run lint`, `npm run typecheck` and `npm test` passed locally.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md): `TASK-W0-001` moved to `done` after worker gates passed.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md): `TASK-W0-001` moved to `done` after worker gates passed.
 
 ## [2026-04-28] TASK-W0-002 DB verification halt
 - Added database migration foundation and offline DB tests, but real PostgreSQL/PostGIS verification was skipped because `DATABASE_URL` is not configured.
@@ -331,12 +334,12 @@ status: active
 - Added baseline database migration foundation for platform-owned migration ledger, idempotency operation log and outbox tables.
 - Added `DATABASE_URL` parsing/redaction rules and deterministic offline DB tests for migration ordering, up/down SQL, PostGIS check SQL and transaction rollback behavior.
 - Added `npm run db:verify` to run migration up/down plus PostGIS availability against a configured PostgreSQL/PostGIS database; local run was skipped because `DATABASE_URL` was not set.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md): `TASK-W0-002` moved from `ready` to `in_progress`; final status is left for `/verify` due the real DB verification gap.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md): `TASK-W0-002` moved from `ready` to `in_progress`; final status is left for `/verify` due the real DB verification gap.
 
 ## [2026-04-28] TASK-W0-002 verification
 - `/verify TASK-W0-002` returned FAIL because required evidence for migrations running on an empty PostgreSQL/PostGIS database is missing.
 - Created [.memory-bank/bugs/BUG-W0-002-DB-VERIFY.md](bugs/BUG-W0-002-DB-VERIFY.md).
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md): `TASK-W0-002` moved to `failed`; direct downstream planned tasks depending on it moved to `blocked`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md): `TASK-W0-002` moved to `failed`; direct downstream planned tasks depending on it moved to `blocked`.
 
 ## [2026-04-28] Codebase baseline mapping
 - Ran `/map-codebase` after autonomous preflight found implementation code despite stale status text.
@@ -373,25 +376,25 @@ status: active
 ## [2026-04-28] TASK-W0-006 admin chat access spec
 - Updated [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md): broad staff chat browsing remains blocked; only case-bound report context, compliance/export case scope or break-glass access may proceed with audit, retention and redaction controls.
 - Expanded [.memory-bank/runbooks/moderation-case-access.md](runbooks/moderation-case-access.md): grant types, TTLs, scope minimization, redaction, audit procedure, break-glass review and `/admin/chat-search` decision.
-- Reframed the P1 admin chat search gap in [.memory-bank/spec-backlog.md](spec-backlog.md) and synchronized [doc/ARCHITECTURE.md](../doc/ARCHITECTURE.md) with the MVP privacy default.
+- Reframed the P1 admin chat search gap in [.memory-bank/spec-backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/spec-backlog.md) and synchronized [doc/ARCHITECTURE.md](../doc/ARCHITECTURE.md) with the MVP privacy default.
 
 ## [2026-04-28] TASK-W0-007 Telegram notification matrix spec
-- Updated [.memory-bank/features/FT-015-telegram-notifications.md](features/FT-015-telegram-notifications.md) and [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md) with the MVP notification matrix: `service_moderation` and explicit `critical_social` rows only.
+- Updated [.memory-bank/features/FT-015-telegram-notifications.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/features/FT-015-telegram-notifications.md) and [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md) with the MVP notification matrix: `service_moderation` and explicit `critical_social` rows only.
 - Synchronized [doc/ARCHITECTURE.md](../doc/ARCHITECTURE.md) and [doc/EndpointMap.md](../doc/EndpointMap.md) so the exact Telegram notification list is no longer open for MVP.
-- Reframed the P1 Telegram notification gap in [.memory-bank/spec-backlog.md](spec-backlog.md); unknown notification categories/triggers must not send Telegram notifications.
+- Reframed the P1 Telegram notification gap in [.memory-bank/spec-backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/spec-backlog.md); unknown notification categories/triggers must not send Telegram notifications.
 
 ## [2026-04-28] TASK-W0-008 event payload allowlists and topic auth spec
 - Expanded [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md) with initial `EventPayloadSpec` groups, global forbidden fields, topic authorization rules and a contract checklist for event-producing tasks.
 - Updated [.memory-bank/contracts/mutation-contract.md](contracts/mutation-contract.md) and [.memory-bank/testing/feature-gates.md](testing/feature-gates.md) so event-producing tasks must name an approved `EventPayloadSpec` and test allowed fields, forbidden fields and authorized delivery before execution.
-- Reframed the P1 per-event SSE/outbox gap in [.memory-bank/spec-backlog.md](spec-backlog.md); exact serializer JSON schemas remain implementation-level detail, while privacy-critical allowlists are now defined for MVP task readiness.
+- Reframed the P1 per-event SSE/outbox gap in [.memory-bank/spec-backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/spec-backlog.md); exact serializer JSON schemas remain implementation-level detail, while privacy-critical allowlists are now defined for MVP task readiness.
 
 ## [2026-04-28] TASK-W0-009 family meet-in-one-place spec
-- Updated [.memory-bank/features/FT-009-family-foundation.md](features/FT-009-family-foundation.md): family creation now has concrete MVP thresholds for founder distance, freshness, accuracy and synchronization.
-- Updated [.protocols/FT-009/decision-log.md](../.protocols/FT-009/decision-log.md): closed the meet-in-one-place blocker and locked creation authorization to backend `verified_location`, never `display_location`.
-- Reframed the P1 family location threshold gap in [.memory-bank/spec-backlog.md](spec-backlog.md); implementation can proceed against the documented backend-only verified-location rule after verification gates pass.
+- Updated [.memory-bank/features/FT-009-family-foundation.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/features/FT-009-family-foundation.md): family creation now has concrete MVP thresholds for founder distance, freshness, accuracy and synchronization.
+- Updated [.protocols/FT-009/decision-log.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.protocols/FT-009/decision-log.md): closed the meet-in-one-place blocker and locked creation authorization to backend `verified_location`, never `display_location`.
+- Reframed the P1 family location threshold gap in [.memory-bank/spec-backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/spec-backlog.md); implementation can proceed against the documented backend-only verified-location rule after verification gates pass.
 
 ## [2026-04-28] TASK-MB-REVIEW-FIX-W0 P1 review fix pass
-- Split [.memory-bank/tasks/backlog.md](tasks/backlog.md): queue entrypoint into wave-scoped task-card files and added [.memory-bank/tasks/plans/index.md](tasks/plans/index.md): implementation plan router to satisfy MBB navigation/size rules.
+- Split [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md): queue entrypoint into wave-scoped task-card files and added [.memory-bank/tasks/plans/index.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/plans/index.md): implementation plan router to satisfy MBB navigation/size rules.
 - Corrected scheduler safety: `TASK-FT012-001`, `TASK-FT013-001` and `TASK-FT016-001` are blocked behind auth/session/account foundation; `TASK-FT015-001` is ready; `TASK-FT001-001` now depends on explicit `TASK-W0-010` cookie round-trip evidence.
 - Updated [doc/EndpointMap.md](../doc/EndpointMap.md): sensitive whisper/congress endpoints are participant/member-only and staff chat access is case/grant-scoped instead of broad `/admin/chat-search?q=...`.
 - Synchronized FT-005, FT-012 and FT-013 verification targets with the case/grant-scoped admin chat access shape.
@@ -400,7 +403,7 @@ status: active
 - Added backend `account-and-character-onboarding` domain/application contracts for Account/Character split, nickname safety, gender lock/admin-only `bot`, avatar fallback, required geo consent/starting status and initial `wanderer/provisional` skill state.
 - Added onboarding-owned DB migration `0002_account_character_onboarding` for `accounts`, `characters` and `character_skill_states`.
 - Added unit/integration tests for onboarding domain/application rules and migration smoke coverage; `npm run lint`, `npm run typecheck` and `npm test` passed. `db:verify` was skipped because `DATABASE_URL` is not set.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): `TASK-FT001-002` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md): `TASK-FT001-002` moved to `done`.
 
 ## [2026-04-28] TASK-FT001-002 red verification fix
 - Resolved red-verification semantic-fail for TASK-FT001-002 by adding application-level in-memory idempotency replay/mismatch semantics, expanding onboarding create-intent fingerprint coverage and allowing safe Telegram username underscores in nickname fallback.
@@ -411,7 +414,7 @@ status: active
 - Added character presence settings defaults and validation for active intervals `3/5/10/15 sec`, background target `300 sec` and offline marker visibility `5-60 min`.
 - Updated [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md) with the new map-presence domain/application baseline.
 - Added deterministic unit/integration tests for location decisions and settings; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): `TASK-FT002-001` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md): `TASK-FT002-001` moved to `done`.
 
 ## [2026-04-28] TASK-FT002-001 red verification fix
 - Resolved red-verification semantic-fail by removing durable default location thresholds, requiring explicit `LocationDecisionPolicy` from callers/tests and documenting concrete policy wiring as a later spec/implementation concern.
@@ -420,15 +423,15 @@ status: active
 ## [2026-04-28] TASK-FT003-001 Status Topics And Presets
 - Added local `status-selection` domain/application/presentation helpers for MVP status topics, active preset DTOs and inactive preset rejection without implementing current status mutation.
 - Added status-selection-owned DB migration `0003_status_selection` and MVP topic/preset seed SQL export.
-- Updated [.memory-bank/features/FT-003-status-selection.md](features/FT-003-status-selection.md) with the MVP seed contract and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md) with the new implementation baseline.
+- Updated [.memory-bank/features/FT-003-status-selection.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/features/FT-003-status-selection.md) with the MVP seed contract and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md) with the new implementation baseline.
 - Added unit/integration tests for topic vocabulary, active-only response, seed SQL and inactive preset rejection; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): `TASK-FT003-001` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md): `TASK-FT003-001` moved to `done`.
 
 ## [2026-04-28] TASK-FT004-001 GeoZone Domain And Validation
 - Added local `geo-zones-and-spots` domain validation contracts for District polygon/multipolygon geometry, Spot circle geometry, short codes, type/state rules and active/disabled invariants.
 - Added geo-zones-and-spots-owned DB migration `0004_geo_zones_and_spots` for `cities`, `geo_zones`, `districts` and `spots` with PostGIS-aware constraints and indexes.
 - Added unit/integration/migration tests for the validation contract and schema; `npm run lint`, `npm run typecheck`, `npm test` and `npm run db:verify` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): `TASK-FT004-001` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md): `TASK-FT004-001` moved to `done`.
 
 ## [2026-04-28] TASK-FT004-001 red verification fix
 - Resolved red-verification semantic-fail by adding structural district ring checks for minimum distinct points, non-zero area and obvious self-intersection while documenting PostgreSQL/PostGIS `ST_IsValid` as the final persistence authority for geometry validity.
@@ -439,7 +442,7 @@ status: active
 - Added `telegram-notifications` presentation contract for `POST /api/v1/telegram/webhook` with Telegram webhook secret validation, generic public-safe error envelopes and safe parse/ack behavior.
 - Added platform config parsing for `TELEGRAM_WEBHOOK_SECRET` without hard-coded defaults or secret logging.
 - Added deterministic integration tests for valid ack, invalid/missing secret rejection, malformed update rejection and secret/payload non-leakage; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w3.md](tasks/backlog-w3.md): `TASK-FT015-001` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w3.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w3.md): `TASK-FT015-001` moved to `done`.
 
 ## [2026-04-28] TASK-AUTONOMOUS-SCHEDULER-REFRESH
 - Refreshed scheduler-only backlog state from wave task cards and recent PASS/red-verification reports for `TASK-FT001-002`, `TASK-FT002-001`, `TASK-FT003-001`, `TASK-FT004-001` and `TASK-FT015-001`.
@@ -450,13 +453,13 @@ status: active
 - Added a pure `map-presence` viewport character query contract for `/api/v1/map/characters` that requires an explicit authorized viewer context instead of implementing auth/session wiring.
 - Implemented backend-authoritative filtering and ordering with max `30` markers, explicit invisibility/block hooks, safe beam/status preview DTOs, redacted `display_location` and no `verified_location` payload exposure.
 - Added integration tests for route auth contract, limit, ordering, invisibility/block hooks, EndpointMap query parsing and location privacy; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): `TASK-FT002-002` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md): `TASK-FT002-002` moved to `done`.
 
 ## [2026-04-28] TASK-FT002-004 Map Presence Realtime Readiness
 - Added platform outbox contract helpers for event payload allowlists, forbidden-field scanning and topic-key validation without implementing a worker or SSE transport.
 - Added `map-presence` application readiness for `map.marker_updated` outbox drafts built only from already-decided safe marker DTOs, with `map:viewport:{subscription_id}` topic authorization contract helpers.
 - Added integration contract tests for allowed fields, raw `verified_location`/location input rejection, authorized viewport topic delivery and unauthorized denial; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): `TASK-FT002-004` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md): `TASK-FT002-004` moved to `done`.
 
 ## [2026-04-28] TASK-FT002-004 red verification fix
 - Resolved red-verification semantic-fail by applying global outbox/SSE/notification forbidden field names and field-name patterns recursively across nested payload objects and arrays before serialization.
@@ -468,7 +471,7 @@ status: active
 - Enforced active topic/preset selection, `CUSTOM_STATUS_LOCKED` for custom statuses without active family membership or at least `7` friends, and operation-id idempotency replay/mismatch semantics.
 - Added safe `character.status_updated` outbox draft contract under the `character.*` EventPayloadSpec with no account, family/friend eligibility or sensitive location fields.
 - Added unit/integration/event-contract tests; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): `TASK-FT003-002` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md): `TASK-FT003-002` moved to `done`.
 
 ## [2026-04-28] TASK-FT003-002 red verification fix
 - Resolved red-verification semantic-fail by changing status mutation idempotency fingerprinting to hash only the stable client status command payload, excluding mutable family/friend eligibility context.
@@ -507,7 +510,7 @@ status: active
 - Added local `local-minigame-foundation` domain model constructors/validators for definitions, rooms, participants and sessions without lifecycle commands, UI, auth/session or external services.
 - Added local-minigame-foundation-owned DB migration `0006_local_minigame_foundation` for `mini_game_definitions`, `mini_game_rooms`, `mini_game_participants` and `mini_game_sessions` with explicit character/spot references only.
 - Added unit/integration/migration tests proving foundation entities exist and do not expose gameplay/reward/resource/inventory/dataset fields; `npm run lint`, `npm run typecheck`, `npm test` and `npm run db:verify` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w3.md](tasks/backlog-w3.md): `TASK-FT014-001` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w3.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w3.md): `TASK-FT014-001` moved to `done`.
 - Red verification fix: factory functions now construct explicit allowlisted model objects without spreading arbitrary runtime input, and adversarial tests prove forbidden `reward`, `dataset`, `score`, `inventory` and gameplay state fields are excluded; `npm run lint`, `npm run typecheck` and `npm test` passed.
 
 ## [2026-04-28] TASK-AUTONOMOUS-SCHEDULER-REFRESH-02
@@ -562,26 +565,26 @@ status: active
 - Added frontend `map-presence` Mini App map UI contracts with beam markers, status previews, max `30` marker projection, mobile viewport metadata, lightweight CSS and map-unavailable fallback.
 - Added thin frontend platform map boundary for project-owned MapLibre style URL validation and optional MapLibre renderer initialization without new dependencies or provider secret wiring.
 - Added e2e map smoke tests for map-first screen, beams not avatars, mobile viewport, fallback behavior and no raw `verified_location` exposure; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md): `TASK-FT002-003` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md) and [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md): `TASK-FT002-003` moved to `done`.
 - Red verification fix: removed frontend marker truncation/order ownership, added non-blocking overflow diagnostics for more than `30` backend-provided markers, and updated e2e coverage; `npm run lint`, `npm run typecheck` and `npm test` passed.
 
 ## [2026-04-29] TASK-FT003-003 Status Picker UI
 - Added frontend `status-selection` Mini App status picker contracts with active topic/preset view model, injected current-status mutation client boundary and safe mock data for absent auth/session wiring.
 - Added visible locked custom-status gate with unlock explanation and mobile safe-area CSS using low-cost static TypeScript/HTML/CSS only.
 - Added e2e status smoke tests for preset selection payloads, locked custom status and mobile viewport safety; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT003-003` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT003-003` moved to `done`.
 
 ## [2026-04-29] TASK-FT007-003 District Chat UI
 - Added frontend `district-chat` Mini App UI contracts with current district/write state, persistent message display, injected current/messages/send client boundary and safe mock data for absent auth/session wiring.
 - Added mobile safe-area composer, disabled stale/outside/accuracy/denied write states and CSS-only send-denied animation/text feedback without direct geolocation/browser APIs.
 - Added e2e district chat smoke tests for message display, composer payload contract, send-denied model and denied write states; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT007-003` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT007-003` moved to `done`.
 
 ## [2026-04-29] TASK-FT014-003 Mini-Game UI Trust Warnings
 - Added frontend `mini-games` Mini App room UI contracts with definitions, room/participant view models, restricted trust warnings for self/opponents and mobile safe-area CSS.
 - Added injected create/join/start/leave/cancel client command contracts without gameplay, rewards, external services, auth/session wiring, backend changes or direct browser geolocation access.
 - Added e2e mini-game UI smoke tests for warnings, participation remaining enabled and lifecycle action payload contracts; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](tasks/backlog-w3.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT014-003` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w3.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w3.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT014-003` moved to `done`.
 
 ## [2026-04-29] TASK-AUTONOMOUS-SCHEDULER-REFRESH-05
 - Refreshed scheduler-only backlog state from wave task cards and PASS/red-verification PASS reports for `TASK-FT002-003`, `TASK-FT003-003`, `TASK-FT007-003` and `TASK-FT014-003`.
@@ -593,11 +596,11 @@ status: active
 - Integrated spots into the existing map screen with mobile-safe spot markers/list and far/near detail rendering driven only by injected `SpotDetailsResponse` contract.
 - Preserved privacy boundaries: no backend changes, no admin geo UI, no direct geolocation APIs, no map provider secrets, and raw `display_location`/`verified_location` fields are ignored by spot UI state/HTML.
 - Added e2e geo-spots tests for social/trash visibility, trash text, far redaction, nearby injected MVP options and privacy filtering; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w1.md](tasks/backlog-w1.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT004-003` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w1.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w1.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT004-003` moved to `done`.
 
 ## [2026-04-29] TASK-FT005-003 Glade Chat UI
 - Added frontend `glade-chat` Mini App UI contracts with visible glade list/detail, translucent collapsible sheet, marker reopen state and injected visible/details/messages/create/send/pin/close-prompt client boundaries.
 - Added first-message join/activation copy, `4096` client guard, media TTL copy without raw media URL rendering, pin limit feedback and close prompt state handling.
 - Preserved scope boundaries: no backend changes, admin search, auth/session, realtime transport, direct geolocation or media upload backend.
 - Added e2e glade chat tests for list/detail, first message payloads, activation copy, collapse/reopen marker, media privacy, pin limit, close prompt and mobile safe-area composer; `npm run lint`, `npm run typecheck` and `npm test` passed.
-- Updated [.memory-bank/tasks/backlog.md](tasks/backlog.md), [.memory-bank/tasks/backlog-w2.md](tasks/backlog-w2.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT005-003` moved to `done`.
+- Updated [.memory-bank/tasks/backlog.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog.md), [.memory-bank/tasks/backlog-w2.md](https://github.com/nicelight/Synaps-26/blob/55f1dc184e96316036cef33a49a3db7920ffbd41/.memory-bank/tasks/backlog-w2.md) and [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): `TASK-FT005-003` moved to `done`.
