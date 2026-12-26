@@ -2,13 +2,173 @@
 description: Чеклист синхронизации Memory Bank после wave/изменений.
 status: active
 ---
-# MB-SYNC Checklist
+# MB-SYNC — Memory Bank synchronization workflow
 
-- [ ] Duo docs consistent where the classic pair model is used (architecture ↔ guides)
-- [ ] Optional normative docs, if present, are linked and do not contradict duo docs
-- [ ] RTM lifecycle up to date (requirements.md)
-- [ ] Feature/epic document `status` and implementation `lifecycle` are both updated
-- [ ] Backlog tasks marked done
-- [ ] Changelog entry added
-- [ ] index.md links valid
-- [ ] Lint passes (0 errors; blocking in autonomous mode)
+## Когда запускать
+Применяй `.memory-bank/workflows/execute-loop.md#workflow-discretion`.
+Рекомендуемая граница сверки — конец wave или feature после решений владельца,
+включая применимые результаты `/verify` и `/red-verify`. Раньше сверяй то, от
+чего зависит продолжение или что запросил владелец. Уже согласованные данные
+повторно не переписывай. Допустим нулевой diff.
+
+- Для локального T0/T1 с изменением только `status`, `verify` и компактного
+  `run.md` отдельный полный sync не нужен.
+- После существенного рефакторинга, при признаках drift или перед
+  `/review-feat-plan`, `/review-tasks-plan` и передачей другому агенту
+  достаточно согласовать изменившиеся зависимости в нужной части.
+- After changes that materially affect responsibility boundaries or HOW docs,
+  reconcile existing `.memory-bank/contracts/boundary-map.md`, related
+  `.memory-bank/contracts/*`, or `.memory-bank/guides/*` as normal Memory Bank
+  docs; do not introduce a new boundary lifecycle.
+- After changes to `.memory-bank/spec-backbone.md`, `.memory-bank/spec-index.md`,
+  feature `spec_design_status`, feature `spec_design_links`, or linked SDD specs,
+  reconcile the design routing state before review/task execution handoff.
+- After changes to optional `.memory-bank/behavior-specs/*.behavior.json`, or
+  feature clarifications that make behavior examples stale, reconcile only links
+  and notes. Behavior specs are not gates or done criteria.
+
+## Ownership boundary
+
+- Canonical lifecycle, tier gates, manual-versus-scheduler closure rules, and
+  status ownership live only in
+  `.memory-bank/workflows/tier-policy.md#tier-obligations` and
+  `.memory-bank/workflows/tier-policy.md#closure-authority`.
+- For task closure, the scheduler or explicit manual owner must already have
+  written its decision, task status and evidence or explicit operator acceptance
+  in the indexed `.task.json` record.
+- `/mb-sync` reconciles that already-decided state into RTM, feature/epic
+  lifecycle, indexes, routers, specs, evidence links, and changelog. It never
+  decides closure/failure/blocking/promotion, unblocks dependents, or treats a
+  verdict existing only in transient context as durable state.
+- `/mb-sync` owns only reconciliation and sync-local consistency validation:
+  after its changes, it re-reads the links, indexes, RTM, lifecycle/spec state,
+  and other reconciled surfaces it actually changed. It does not run full
+  `node .memory-bank/scripts/mb-lint.mjs` or `/mb-doctor`.
+- `.memory-bank/templates/protocols/*` and `.memory-bank/scripts/*` are
+  framework-owned installer state.
+  Runtime `/mb-sync` must not edit those files or add a project router/index for
+  that exact template leaf; filled `.protocols/<TASK_ID>/*` remains task-owned.
+- Post-sync checks belong to the scheduler (`/autonomous` or `/autopilot`)
+  or the explicit manual caller. Full diagnostics are recommended at scheduler
+  boundaries. `MB_LINT_PASSED` from doctor covers lint on that same state.
+- If the required owner decision is missing or conflicts with tier policy,
+  report a consistency gap and return to that owner. Do not infer a scheduler
+  or manual mode and do not add a persisted mode field.
+
+## Чеклист
+
+Сверяй только затронутые связи.
+
+### 1) Concept support consistency
+- [ ] Если используется классическая duo-модель, каждый `architecture/<concept>.md` имеет парный `guides/<concept>.md` (и наоборот).
+- [ ] Взаимные ссылки между duo docs актуальны, если используется классическая пара.
+- [ ] Если используются spec-driven support docs, они явно маршрутизированы через `spec-index.md` и не противоречат `architecture/*`, `guides/*`, `contracts/*`, `states/*`, `runbooks/*`, `testing/*`.
+- [ ] If responsibility/scope boundaries changed, existing
+  `contracts/boundary-map.md` or related contracts are updated/recommended;
+  accepted links agree with owning artifacts and tasks use existing fields.
+  Sync repairs links but never changes semantic edges.
+
+### 2) SDD design state
+- [ ] `.memory-bank/spec-backbone.md` Global Backbone Status and Backbone Area
+  Matrix are still truthful. Stale `needed_before_tasks` rows are resolved,
+  reported, or routed to `/spec-redesign` / `/feature-to-tasks`; do not guess design
+  decisions during sync.
+- [ ] `.memory-bank/spec-index.md` remains a pure registry/planned-spec index.
+  Active rows use `Type | Path | Status | Scope | Change route`; it does not
+  contain backbone status, feature status maps, decision bodies, reverse
+  feature usage, API rules, state machines, data schemas, or contract details.
+- [ ] Feature frontmatter `spec_design_status` and `spec_design_links` match the
+  actual linked specs. Stale or contradictory feature design is marked/reported
+  as `blocked` and routed to `/feature-to-tasks FT-<NNN>` for feature-level
+  canonical spec repair
+  or `/spec-redesign` for shared/global repair; no new `stale` lifecycle/status
+  value is introduced.
+- [ ] Changed canonical SDD docs under `architecture/`, `contracts/`,
+  `domains/`, `states/`, `adrs/`, `testing/`, `guides/`, and `runbooks/` are
+  linked from the relevant feature, backbone, or registry.
+- [ ] Architecture Spine `AD-*` anchors referenced from task records,
+  verification targets, constraints, invariants, or protocol notes still exist.
+
+### 3) RTM (traceability)
+- [ ] `requirements.md` RTM таблица отражает реальный `Lifecycle` (planned/implemented/verified).
+- [ ] Нет REQ без привязки к Epic/Feature.
+- [ ] Нет Feature без привязки к REQ.
+
+### 4) Entity lifecycle vs document status
+- [ ] У feature/epic **document `status`** остаётся в допустимой таксономии (`draft|active|deprecated|archived`).
+- [ ] У feature/epic **`lifecycle`** отражает реальную стадию реализации (`planned|implemented|verified`).
+- [ ] При неполной верификации принятого результата FT и RTM остаются
+  `implemented`. Сохрани пробел и принятый риск. Приёмка задачи не заменяет
+  приёмку FT с T2 по `.memory-bank/workflows/tier-policy.md#closure-authority`. Не переноси прежний
+  verdict на изменившееся поведение.
+- [ ] Несовпадение AC и реализации возвращено владельцу. Не подгоняй AC под код.
+
+### 5) Task registry
+- [ ] `.memory-bank/tasks/index.json` отражает актуальный набор задач.
+- [ ] `.memory-bank/tasks/TASK-*.task.json` records отражают актуальные статусы задач.
+- [ ] Status, closure decision, and evidence for every completed task in the
+  wave were written immediately; full sync was not used as the closure owner.
+- [ ] Новые задачи (из багов, из новых требований) добавлены как schema-backed task records.
+- [ ] В scheduler mode closure/failure/blocking decision уже записан в indexed `.task.json`; если нет, report consistency gap and stop for explicit scheduler or standalone owner decision.
+- [ ] В ручном режиме решение о закрытии уже записано владельцем в карточке. Поручение на sync само по себе не закрывает задачу.
+- [ ] A local T0/T1 closure changing only `status`, `verify` and compact
+  `run.md` does not require full sync.
+- [ ] If behavior specs are linked from feature docs or task `source_artifacts`,
+  verify linked files exist. Report stale behavior examples as notes unless a
+  normal AC/spec/verification source also fails.
+- [ ] Promotion и dependent block/unblock остаются у scheduler.
+
+### 6) Changelog
+- [ ] Если изменилась долговременная норма, поведение или навигация,
+  достаточно одной полезной записи о wave/change в `.memory-bank/changelog.md`.
+  Не повторяй протокол, статусы задач или ход сверки.
+- [ ] Рекомендуемый формат `## [YYYY-MM-DD] Wave N / описание` → список изменений.
+
+### 7) Sync-local consistency validation
+- [ ] Re-read every link, index, RTM row, lifecycle/spec state, router,
+  evidence link, and changelog entry changed by this sync; confirm each agrees
+  with its already-authoritative source.
+- [ ] Check only the files and relationships actually reconciled. Do not run
+  full `mb-lint` or `/mb-doctor` inside `/mb-sync`.
+
+### 8) Caller-owned post-sync gates
+- [ ] Recommend `/mb-doctor --strict` for scheduler handoff and applicable
+  lint or doctor checks for T3, complex T2, Foundation, dependency, stale-doc
+  or risky-link boundaries. Distinguish diagnostic gaps from actual blockers.
+- [ ] A bare generated skeleton or simple manual T0/T1 local closure gains no
+  new full sync, lint, or strict-doctor requirement.
+
+### 9) Index
+- [ ] Изменившиеся маршруты доступны через аннотированные ссылки корневого
+  или предметного индекса. Достаточно существующей рабочей навигации.
+
+## Формат changelog
+
+```markdown
+---
+description: Лог изменений Memory Bank.
+status: active
+---
+# Changelog
+
+## [YYYY-MM-DD] Wave N — краткое описание
+- Added: ...
+- Updated: ...
+- Fixed: ...
+- Removed: ...
+```
+
+## Если что-то не проходит
+1. Исправь немедленно только механическую consistency/link/router проблему,
+   которая не требует нового owner decision.
+2. Если исправление меняет product/design/contract/task/lifecycle meaning,
+   остановись и верни gap соответствующему owner; `/mb-sync` не выбирает
+   трактовку и не создаёт task от своего имени.
+3. Если explicit owner уже решил создать follow-up, он добавляет normal
+   schema-backed task record через существующий planning/ownership route, после
+   чего sync reconciles index/RTM/changelog.
+4. В interactive режиме можно отметить partial sync в `changelog.md` только с
+   явным owner decision и открытым blocker.
+5. В autonomous режиме partial sync недопустим: остановись с
+   `HALT_QUALITY_GATES` либо с записанным clarification/blocking halt для
+   unresolved operator decision.
