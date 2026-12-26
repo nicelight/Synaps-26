@@ -1,0 +1,33 @@
+{
+	"nodes":[
+		{"id":"d0c70a89ba590d12","type":"group","x":-838,"y":-1040,"width":1676,"height":814,"color":"#738caa","label":"От знакомства до семьи"},
+		{"id":"c590b3c924c35c2f","type":"group","x":-838,"y":-20,"width":1676,"height":416,"color":"#8697af","label":"Примеры из игры"},
+		{"id":"17d5efa695de036a","type":"group","x":-838,"y":520,"width":1676,"height":202,"color":"#f06d78","label":"Открытые вопросы"},
+		{"id":"c75de8c1b7c3ae52","type":"text","text":"### Присутствие\n\nЧерез сколько времени после последнего признака активности персонаж покидает мир?","x":-806,"y":548,"width":506,"height":146,"color":"#f06d78"},
+		{"id":"bee98bf120e89063","type":"text","text":"### Солидность\n\nКакие сообщения укрепляют дружбу? При каком значении пропадает бонус?","x":-253,"y":548,"width":506,"height":146,"color":"#f06d78"},
+		{"id":"58e2791934fdd9cf","type":"text","text":"### Пара разного уровня\n\nКак считать бонус, если один друг уже выбрал специализацию, а второй ещё новичок?","x":300,"y":548,"width":506,"height":146,"color":"#f06d78"},
+		{"id":"4167c3f9fa112278","type":"file","file":"gdd/social/conversation-propagation.md","subpath":"#Борис уехал","x":-806,"y":20,"width":506,"height":336,"color":"#2eb8b1"},
+		{"id":"838eead01df6e98b","type":"file","file":"gdd/social/friendship-solidity.md","subpath":"#Две недели отпуска","x":-253,"y":20,"width":506,"height":336,"color":"#4ab980"},
+		{"id":"8c462801e368c331","type":"file","file":"gdd/social/cooperation.md","subpath":"#Ориентиры баланса","x":300,"y":20,"width":506,"height":336,"color":"#a787ff"},
+		{"id":"fe02414dc05bc327","type":"text","text":"## Поляна\n\n[Вход в мир](world/presence.md) оживляет карту. В радиусе [50 м](world/glade.md) можно заметить друг друга и начать разговор.","x":-800,"y":-1000,"width":420,"height":164,"color":"#2eb8b1"},
+		{"id":"efa1f375d76194fa","type":"text","text":"## Публичная беседа\n\n[Беседу видно](social/conversation-propagation.md) рядом с парой участников. Для дружбы каждый пишет хотя бы **10 сообщений** в одной беседе.","x":-210,"y":-1000,"width":420,"height":164,"color":"#2eb8b1"},
+		{"id":"1b001706a418bdfc","type":"text","text":"## Рукопожатие\n\nПодойти друг к другу на **5 м** или ближе и обоим нажать [«Стать друзьями»](social/handshake.md).","x":380,"y":-1000,"width":420,"height":164,"color":"#2eb8b1"},
+		{"id":"659dae769fc38e2b","type":"text","text":"## Солидность дружбы\n\n[Счётчик пары](social/friendship-solidity.md) от **0 до 255**. При низкой солидности друзья теряют бонус за работу в паре. Сама дружба сохраняется.","x":-800,"y":-442,"width":420,"height":186,"color":"#4ab980"},
+		{"id":"47d8bd46877831cc","type":"text","text":"## Сотрудничество\n\n[Работать сообща](social/cooperation.md) на расстоянии до **100 м**. Близость проверяют в конце работы. Пока оба новичка, подходят любые специализации.","x":-210,"y":-442,"width":420,"height":186,"color":"#a787ff"},
+		{"id":"a0c7ec73f6d7f2b4","type":"text","text":"## Конгресс\n\nЧат совета с общей историей. Читать и писать могут только действующие старейшины своей семьи. [Правила семьи](../prd.md)","x":380,"y":-442,"width":420,"height":186,"color":"#e9ab4c"},
+		{"id":"0c24734d7bf5954f","type":"text","text":"## Поддерживать связь\n\nПереписка или совместная мини-игра на поляне засчитываются за день. Одной добычи недостаточно.","x":-800,"y":-724,"width":420,"height":170,"color":"#4ab980"},
+		{"id":"2e4b9cc2428beb7b","type":"text","text":"# Дружба\n\n[У пары есть общая история](social/friendship.md). Можно вместе работать, общаться на расстоянии и основать семью.","x":-210,"y":-724,"width":420,"height":170,"color":"#a787ff"},
+		{"id":"d34a569ab7aaa54d","type":"text","text":"## Семья\n\nПять друзей встречаются лично. Каждый дружит с каждым. Все пятеро становятся старейшинами.","x":380,"y":-724,"width":420,"height":170,"color":"#e9ab4c"}
+	],
+	"edges":[
+		{"id":"a0dbdd3a57f8a41f","fromNode":"fe02414dc05bc327","fromSide":"right","toNode":"efa1f375d76194fa","toSide":"left","color":"#2eb8b1"},
+		{"id":"50b8f280e3b800b9","fromNode":"efa1f375d76194fa","fromSide":"right","toNode":"1b001706a418bdfc","toSide":"left","color":"#2eb8b1"},
+		{"id":"101955bd867d0e00","fromNode":"1b001706a418bdfc","fromSide":"bottom","toNode":"2e4b9cc2428beb7b","toSide":"top","color":"#a787ff","label":"оба подтвердили"},
+		{"id":"ca173811712ed716","fromNode":"2e4b9cc2428beb7b","fromSide":"left","toNode":"0c24734d7bf5954f","toSide":"right","color":"#4ab980"},
+		{"id":"49e203500250ffdb","fromNode":"2e4b9cc2428beb7b","fromSide":"right","toNode":"d34a569ab7aaa54d","toSide":"left","color":"#e9ab4c"},
+		{"id":"f53a937bc391a228","fromNode":"0c24734d7bf5954f","fromSide":"bottom","toNode":"659dae769fc38e2b","toSide":"top","color":"#4ab980","label":"итог за сутки"},
+		{"id":"df49bc730f088acb","fromNode":"659dae769fc38e2b","fromSide":"right","toNode":"47d8bd46877831cc","toSide":"left","color":"#4ab980"},
+		{"id":"bfab8a4db766255f","fromNode":"2e4b9cc2428beb7b","fromSide":"bottom","toNode":"47d8bd46877831cc","toSide":"top","color":"#a787ff","label":"работать вместе"},
+		{"id":"04b25bbf1780b22e","fromNode":"d34a569ab7aaa54d","fromSide":"bottom","toNode":"a0c7ec73f6d7f2b4","toSide":"top","color":"#e9ab4c","label":"совет старейшин"}
+	]
+}

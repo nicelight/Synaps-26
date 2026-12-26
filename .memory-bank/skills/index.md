@@ -51,6 +51,10 @@ status: active
 
 <!-- END DEVRAILS INSTALLED SKILLS -->
 
+## Навыки Synaps
+
+- [`/gdd`](../../.agents/skills/gdd/SKILL.md) — необязательный навык Codex и Claude Code для обсуждения механик и ведения [геймдизайна Synaps](../gdd/index.md).
+
 ## When to use
 - Bootstrap: cold-start / mb-init
 - PRD → MB: mb-from-prd

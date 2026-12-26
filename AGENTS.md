@@ -119,6 +119,7 @@ when they are satisfied.
   A suggestion alone never requires a pause or authorizes more work.
 
 ## Preferred context routing
+- When discussing Synaps game design, you may use [`/gdd`](.agents/skills/gdd/SKILL.md) to explore mechanics, compare alternatives and check their effects against the [GDD](.memory-bank/gdd/index.md).
 - Start with `.memory-bank/architecture/*` and `.memory-bank/guides/*` for concept priming.
 - If present, prefer explicit normative docs such as `.memory-bank/constitution.md`, `.memory-bank/spec-backbone.md`, `.memory-bank/spec-index.md`, `.memory-bank/invariants.md`, `.memory-bank/glossary.md`, `.memory-bank/contracts/boundary-map.md`, `.memory-bank/contracts/*`, `.memory-bank/states/*`, `.memory-bank/runbooks/*`, and `.memory-bank/testing/*`.
 - Normative docs enrich the Memory Bank; they do not invalidate valid duo docs.
