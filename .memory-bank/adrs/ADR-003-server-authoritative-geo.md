@@ -1,5 +1,5 @@
 ---
-description: ADR-003: backend is authoritative for geo/social exact-action rules.
+description: "ADR-003: backend is authoritative for geo/social exact-action rules."
 status: active
 ---
 # ADR-003 Server Authoritative Geo

@@ -1,5 +1,5 @@
 ---
-description: Хелпер по harness-настройкам: чистые сессии, профили Codex, детерминированные гейты.
+description: "Хелпер по harness-настройкам: чистые сессии, профили Codex, детерминированные гейты."
 status: active
 ---
 # /mb-harness — Harness setup (Codex/Claude)

@@ -9,11 +9,11 @@ source_of_truth:
 # EP-004 Families Governance
 
 ## Value
-Создать первую устойчивую социальную группу: Семью, совет старейшин, голосования и семейный чат `конгресс`.
+Дать семье возможность принимать решения на совете старейшин и обсуждать их в закрытом чате совета — конгрессе.
 
 ## Success Metrics
 - `5` взаимных друзей могут создать семью при выполнении location rules.
-- Family members can communicate in congress.
+- Действующие старейшины семьи могут общаться в конгрессе.
 - Elders can vote and the system preserves decision history.
 
 ## Acceptance Criteria
@@ -21,6 +21,7 @@ source_of_truth:
 - Founders become the initial elders.
 - Leave request lasts `7` days and can be cancelled before completion.
 - Family decisions are blocked when council composition is invalid.
+- История, отправка и получение сообщений доступны только действующим старейшинам своей семьи с активным членством. Утрата любого из этих условий закрывает доступ. [REQ-016](../requirements.md)
 
 ## Constraints / Invariants
 - Domain term is `Family`; product term is `Семья`.

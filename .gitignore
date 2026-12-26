@@ -4,4 +4,7 @@
 node_modules/
 dist/
 coverage/
-.memory-bank/.obsidian/
+# Настройки ссылок общие, вкладки, закладки и плагины локальные.
+.memory-bank/.obsidian/*
+!.memory-bank/.obsidian/app.json
+.memory-bank/.trash/

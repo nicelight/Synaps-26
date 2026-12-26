@@ -1,5 +1,5 @@
 ---
-description: Выполнение одной задачи (TASK-XXX) по протоколу: plan → build → gates → verify → MB-SYNC.
+description: "Выполнение одной задачи (TASK-XXX) по протоколу: plan → build → gates → verify → MB-SYNC."
 status: active
 ---
 # /execute — Execute one TASK (protocol-driven)

@@ -1,5 +1,5 @@
 ---
-description: ADR-002: использовать HTTP commands, SSE realtime и PostgreSQL OutboxEvent в MVP.
+description: "ADR-002: использовать HTTP commands, SSE realtime и PostgreSQL OutboxEvent в MVP."
 status: active
 ---
 # ADR-002 HTTP SSE Outbox

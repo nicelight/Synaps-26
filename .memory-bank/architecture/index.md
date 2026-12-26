@@ -1,5 +1,5 @@
 ---
-description: Архитектурный роутер Synaps MVP: canonical architecture, contours, layers and boundaries.
+description: "Архитектурный роутер Synaps MVP: canonical architecture, contours, layers and boundaries."
 status: active
 ---
 # Architecture Index

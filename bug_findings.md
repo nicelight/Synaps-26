@@ -77,8 +77,8 @@
 23. **Спецификации иногда говорят `verified/done`, хотя реально закрыт только foundation scope.**
     Нужна более честная taxonomy: `contract-ready`, `runtime-ready`, `production-ready`.
 
-24. **Есть противоречие по congress access.**
-    В разных документах встречается family members vs active elders only. Нужно выбрать один source of truth.
+24. **Решено. Доступ к конгрессу.**
+    Владелец подтвердил [REQ-016](.memory-bank/requirements.md). Конгресс доступен только действующим старейшинам своей семьи.
 
 25. **`REQ-020` и часть notification docs устарели относительно текущего Telegram notification scope.**
 

@@ -4,7 +4,7 @@ status: draft
 source_of_truth:
   - .memory-bank/prd.md
   - doc/BRIEF.md
-  - doc/GLOSSARY.md
+  - .memory-bank/glossary.md
 ---
 # Product
 
@@ -36,7 +36,7 @@ Core loop:
 5. User understands nearby intent through beam colors, status text and chat/whisper previews.
 6. User joins public local communication via glade chat, district chat or one-to-one whisper.
 7. User unlocks friendship through mutual public conversation and handshake-distance confirmation.
-8. User joins or creates a family, participates in elders/governance and congress chat.
+8. User joins or creates a family. Active family elders participate in governance and congress chat.
 
 ## Constraints / Non-Goals
 - Privacy is product-level, not only technical: exact location is sensitive, `display_location` and `verified_location` are separate, and exact actions use server-verified location.
@@ -49,5 +49,5 @@ Core loop:
 ## Source Artifacts
 - [.memory-bank/prd.md](prd.md): detailed PRD and vertical slice list.
 - [doc/BRIEF.md](../doc/BRIEF.md): compact product brief and privacy tone.
-- [doc/GLOSSARY.md](../doc/GLOSSARY.md): MVP vocabulary.
+- [Глоссарий Synaps](glossary.md) — термины игры и продукта.
 - [doc/EndpointMap.md](../doc/EndpointMap.md): initial endpoint/DTO/event map.

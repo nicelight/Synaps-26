@@ -28,7 +28,7 @@ source_of_truth:
 | `friendship` | Friendship, FriendshipProgress, request/confirm windows | glade chat message counts, presence verified location | chat messages, family creation |
 | `family-foundation` | Family, FamilyMember, FamilyElder seed/creation, leave request | friendship established graph, presence verified location | family votes, congress messages |
 | `family-governance` | FamilyVote, elder decision rules | family members/elders | family chat messages |
-| `congress-chat` | CongressChat and congress messages | family membership | family votes or membership mutations |
+| `congress-chat` | CongressChat and congress messages | active family, active membership and elder role | family votes or membership mutations |
 | `moderation-and-safety` | Report, CharacterBlock, report context grants | chat metadata through case-bound contracts | broad chat browsing without grant |
 | `admin-geo-and-roles` | admin role changes, admin-only character changes, admin geo mutations, geo markup UI and location lists | geo, reports, families via read/admin contracts | geo-domain invariants, user-facing geo/chat/family domain rules |
 | `local-minigame-foundation` | MiniGameDefinition, Room, Participant, Session foundation | presence verified location, spot rules, trust level | gameplay rewards, datasets |

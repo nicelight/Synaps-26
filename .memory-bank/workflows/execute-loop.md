@@ -1,5 +1,5 @@
 ---
-description: Workflow: PRD → FT → TASK loop (interactive or autonomous).
+description: "Workflow: PRD → FT → TASK loop (interactive or autonomous)."
 status: active
 ---
 # Execute loop (PRD → Feature → Tasks)

@@ -3,7 +3,7 @@
 Version: 1.0 draft  
 Date: 2026-04-28  
 Status: canonical draft for MVP architecture  
-Source of truth inputs: `.memory-bank/prd.md`, `doc/BRIEF.md`, `doc/GLOSSARY.md`, `doc/EndpointMap.md`
+Source of truth inputs: `.memory-bank/prd.md`, `doc/BRIEF.md`, `.memory-bank/glossary.md`, `doc/EndpointMap.md`
 
 ## 1. Purpose
 
@@ -88,7 +88,7 @@ Backend owns product rules and data persistence. Map renderer and client-side ge
 | `friendship` | Offline-confirmed social trust | same public chat progress, near-synchronous handshake-distance confirmation | User |
 | `family-foundation` | Durable social group foundation | `5` full-mesh friends, family creation, members, elders, leave flow | User |
 | `family-governance` | Family decisions remain auditable | elder vote thresholds, blocked decisions without valid council | User |
-| `congress-chat` | Family-only chat | active family member access, persistent congress history | User |
+| `congress-chat` | Family council chat | active family elders only, persistent congress history | User |
 | `moderation-and-safety` | Safety operations | reports, blocks, unblocks, moderator context and audit | User/Moderator |
 | `admin-geo-and-roles` | Admin operates roles and geo markup | roles, admin-only character fields, city/district/spot create/update/disable UI and commands | Admin |
 | `local-minigame-foundation` | Future local mini-game base without gameplay | definitions, rooms, sessions, participants, trust warnings | User |

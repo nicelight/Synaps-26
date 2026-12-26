@@ -8,7 +8,7 @@ source_of_truth:
   - .memory-bank/gdd/index.md
   - .memory-bank/prd.md
   - doc/BRIEF.md
-  - doc/GLOSSARY.md
+  - .memory-bank/glossary.md
   - doc/EndpointMap.md
   - doc/ARCHITECTURE.md
 ---
@@ -23,7 +23,7 @@ source_of_truth:
 Перед изменением игрового поведения найди механику в [GDD Synaps](gdd/index.md) и сопоставь её с [PRD](prd.md) и [требованием версии](requirements.md). GDD определяет замысел. Состав версии задаёт PRD, проверяемое поведение уточняют требования и спецификации. При расхождении в выбранном сценарии сначала согласуй и обнови его описание для версии.
 
 ## Global
-- [.memory-bank/glossary.md](glossary.md): Термины и agreed vocabulary.
+- [Глоссарий Synaps](glossary.md) — общие определения для GDD, PRD и спецификаций.
 - [.memory-bank/invariants.md](invariants.md): Глобальные MUST/NEVER правила.
 - [.memory-bank/product.md](product.md): Product brief L1.
 - [.memory-bank/requirements.md](requirements.md): REQ list and RTM.
@@ -35,17 +35,16 @@ source_of_truth:
 
 ## Input Artifacts
 - [doc/BRIEF.md](../doc/BRIEF.md): продуктовый brief и privacy tone.
-- [doc/GLOSSARY.md](../doc/GLOSSARY.md): полный MVP glossary.
 - [doc/EndpointMap.md](../doc/EndpointMap.md): endpoint/DTO/event skeleton.
 
 ## Normative domains
-- [.memory-bank/contracts/](contracts/): Контракты интерфейсов и boundary specs.
+- [.memory-bank/contracts/](contracts/index.md): Контракты интерфейсов и boundary specs.
 - [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md): security/platform contract for auth, privacy, RBAC, retention, idempotency, outbox/SSE and errors.
 - [.memory-bank/contracts/api-contract.md](contracts/api-contract.md): API/DTO/error/validation contract.
 - [.memory-bank/contracts/mutation-contract.md](contracts/mutation-contract.md): mutation, idempotency and outbox contract.
 - [.memory-bank/contracts/data-model-contract.md](contracts/data-model-contract.md): persistence ownership and cross-slice data boundaries.
-- [.memory-bank/states/](states/): Lifecycle/state rules.
-- [.memory-bank/runbooks/](runbooks/): Operational procedures.
+- [.memory-bank/states/](states/index.md): Lifecycle/state rules.
+- [.memory-bank/runbooks/](runbooks/index.md): Operational procedures.
 - [.memory-bank/testing/index.md](testing/index.md): Verification basis и quality gates.
 - [.memory-bank/testing/feature-gates.md](testing/feature-gates.md): per-feature done gates.
 

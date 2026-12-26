@@ -1,5 +1,5 @@
 ---
-description: ADR-001: использовать modular layered monolith с vertical slices для MVP.
+description: "ADR-001: использовать modular layered monolith с vertical slices для MVP."
 status: active
 ---
 # ADR-001 Modular Layered Monolith

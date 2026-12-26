@@ -1,5 +1,5 @@
 ---
-description: Поиск подходящего скилла для задачи: сначала установленные в проекте, затем marketplace.
+description: "Поиск подходящего скилла для задачи: сначала установленные в проекте, затем marketplace."
 status: active
 ---
 # /find-skill — Find a skill (project-first)

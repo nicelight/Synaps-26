@@ -4,7 +4,7 @@ status: draft
 source_of_truth:
   - .memory-bank/prd.md
   - doc/BRIEF.md
-  - doc/GLOSSARY.md
+  - .memory-bank/glossary.md
 ---
 # Invariants
 

@@ -1,5 +1,5 @@
 ---
-description: Синхронизация Memory Bank после изменения: обновить индексы, RTM/backlog и changelog.
+description: "Синхронизация Memory Bank после изменения: обновить индексы, RTM/backlog и changelog."
 status: active
 ---
 # /mb-sync — Memory Bank sync

@@ -1,5 +1,5 @@
 ---
-description: Поиск релевантных skills: сначала установленные в проекте, потом marketplace.
+description: "Поиск релевантных skills: сначала установленные в проекте, потом marketplace."
 status: active
 ---
 # /find-skills — Find relevant skills (project-first)

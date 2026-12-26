@@ -7,7 +7,7 @@ status: archived
 ## Inputs
 - [.memory-bank/prd.md](../../.memory-bank/prd.md): рабочий PRD MVP.
 - [doc/BRIEF.md](../../doc/BRIEF.md): продуктовый brief и privacy tone.
-- [doc/GLOSSARY.md](../../doc/GLOSSARY.md): normative vocabulary MVP.
+- [.memory-bank/glossary.md](../../.memory-bank/glossary.md): normative vocabulary MVP.
 - [doc/EndpointMap.md](../../doc/EndpointMap.md): первичный API/DTO/event skeleton.
 
 ## Mode

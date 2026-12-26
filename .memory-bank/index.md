@@ -1,54 +1,51 @@
 ---
-description: Главная карта знаний проекта (table of contents) для агентов.
+description: Путеводитель по геймдизайну, требованиям и разработке Synaps.
 status: active
 ---
-# Memory Bank Index
+# Synaps · Memory Bank
 
-## Навигация
+## Игровой мир
 
-- [.memory-bank/mbb/index.md](mbb/index.md): Правила ведения Memory Bank (MBB).
-- [Геймдизайн Synaps](gdd/index.md) (L0) — замысел, игровые циклы и правила механик.
+- [Геймдизайн](gdd/index.md) — замысел Synaps, игровые циклы и правила мира.
+- [Общение и сотрудничество](gdd/social/index.md) — путь от первого сообщения до совместной добычи.
+- [Глоссарий](glossary.md) — значения игровых и технических терминов.
+
+## Версия продукта
+
 - [PRD](prd.md) — черновик требований к социальному MVP.
-- [.memory-bank/product.md](product.md): Продукт (C4 L1).
-- [.memory-bank/requirements.md](requirements.md): Требования + RTM.
-- [.memory-bank/epics/index.md](epics/index.md): Эпики (C4 L2).
+- [Продукт](product.md) — аудитория, ключевой сценарий и границы версии.
+- [Требования](requirements.md) — связи между требованиями, эпиками и проверками.
+- [Эпики](epics/index.md) — группы пользовательских сценариев.
+- [Реестр спецификаций](spec-index.md) — где искать правила для конкретного изменения.
 
-- [.memory-bank/spec-index.md](spec-index.md): Реестр normative docs и маршрутизация по source-of-truth.
-- [.memory-bank/glossary.md](glossary.md): Общий словарь терминов и доменных значений.
-- [.memory-bank/invariants.md](invariants.md): Глобальные MUST/NEVER правила.
-- [.memory-bank/architecture/](architecture/): Duo + boundaries (WHAT/WHY).
-- [doc/ARCHITECTURE.md](../doc/ARCHITECTURE.md): canonical architecture source for contours, slices, layers and shared-boundary rules.
-- [.memory-bank/architecture/slice-boundaries.md](architecture/slice-boundaries.md): MVP slice ownership and dependency order.
-- [.memory-bank/architecture/codebase-baseline.md](architecture/codebase-baseline.md): Текущий as-is baseline реализации после `/map-codebase`.
-- [.memory-bank/guides/](guides/): Valid HOW docs для использования, запуска и troubleshooting.
-- [.memory-bank/adrs/](adrs/): ADR решения.
+## Архитектура и разработка
 
-- [doc/BRIEF.md](../doc/BRIEF.md): Повествовательный brief MVP.
-- [doc/GLOSSARY.md](../doc/GLOSSARY.md): Полный MVP-глоссарий.
-- [doc/EndpointMap.md](../doc/EndpointMap.md): MVP v0 API/DTO/event skeleton.
-- [doc/DEPLOYMENT.md](../doc/DEPLOYMENT.md): minimal Docker/Compose deploy smoke recipe and CI gates.
-- [Геймдизайн из Synaps 25](../doc/game-design/README.md) дополняет планы после MVP. Полные исходники сохранены в Git-ветке `archive/synaps-25`.
-- [История первоначального разбора PRD](../.protocols/PRD-BOOTSTRAP/decision-log.md).
+- [Архитектура](architecture/index.md) — [границы ответственности](architecture/slice-boundaries.md), [текущее состояние кода](architecture/codebase-baseline.md) и [принятые решения](adrs/index.md).
+- [Инварианты](invariants.md) — общие для проекта гарантии и ограничения.
+- [Контракты](contracts/index.md) — [API](contracts/api-contract.md), [изменение данных](contracts/mutation-contract.md), [модель данных](contracts/data-model-contract.md), [безопасность и доступ](contracts/security-and-platform.md).
+- [Модели состояний](states/index.md) — жизненные циклы и переходы.
+- [Тестирование](testing/index.md) — стратегия и [критерии готовности](testing/feature-gates.md).
+- [Руководства](guides/index.md) и [эксплуатация](runbooks/index.md) — практические инструкции.
 
-- [.memory-bank/contracts/](contracts/): Контракты и boundary specs (prefer when present).
-- [.memory-bank/contracts/security-and-platform.md](contracts/security-and-platform.md): security/platform contract for auth, privacy, RBAC, retention, idempotency, outbox/SSE and errors.
-- [.memory-bank/contracts/api-contract.md](contracts/api-contract.md): API/DTO/error/validation rules.
-- [.memory-bank/contracts/mutation-contract.md](contracts/mutation-contract.md): mutation idempotency and outbox rules.
-- [.memory-bank/contracts/data-model-contract.md](contracts/data-model-contract.md): persistence ownership and cross-slice data boundaries.
-- [.memory-bank/states/](states/): Lifecycle/state rules (prefer when present).
-- [.memory-bank/runbooks/](runbooks/): Runbooks и operational procedures.
-- [.memory-bank/testing/index.md](testing/index.md): Testing strategy.
-- [.memory-bank/testing/feature-gates.md](testing/feature-gates.md): Minimum gates per feature.
-- [.memory-bank/skills/index.md](skills/index.md): Skill registry.
-- [Прежние команды](commands/index.md) — справочные материалы старой версии DevRails. Текущие точки входа перечислены в [AGENTS.md](../AGENTS.md).
-- [.memory-bank/workflows/autonomy-policy.md](workflows/autonomy-policy.md): Guardrails and terminal states for unattended autonomous runs.
-- [.memory-bank/workflows/execute-loop.md](workflows/execute-loop.md): Execution loop and dependency rules for TASK work.
-- [.memory-bank/workflows/mb-sync.md](workflows/mb-sync.md): Memory Bank synchronization workflow.
-- [.memory-bank/changelog.md](changelog.md): Durable Memory Bank change history.
+## Работа с DevRails
 
-## Current MVP Epics
+- [Правила Memory Bank](mbb/index.md) и [конституция проекта](constitution.md) — как вести документацию и принимать решения.
+- [Навыки](skills/index.md) и [прежние команды](commands/index.md) — текущий реестр и справочные материалы.
+- [Автономная работа](workflows/autonomy-policy.md), [порядок выполнения задач](workflows/execute-loop.md) и [синхронизация](workflows/mb-sync.md).
+- [История изменений](changelog.md) — записи о развитии Memory Bank.
+
+## Эпики MVP
+
 - [EP-001 Foundation Map Presence](epics/EP-001-foundation-map-presence.md): onboarding, map presence, statuses and geo objects.
 - [EP-002 Local Communication](epics/EP-002-local-communication.md): glade chat, whisper and district chat.
 - [EP-003 Social Graph](epics/EP-003-social-graph.md): friendship.
 - [EP-004 Families Governance](epics/EP-004-families-governance.md): families, elders, votes and congress.
 - [EP-005 Operations Realtime Extensions](epics/EP-005-operations-realtime-extensions.md): safety, admin, mini-game foundation, notifications and SSE.
+
+## Другие материалы в репозитории
+
+Эти ссылки ведут за пределы хранилища Obsidian. Их можно открыть в IDE или в веб-интерфейсе репозитория.
+
+- [Архитектура MVP](../doc/ARCHITECTURE.md), [бриф](../doc/BRIEF.md), [карта API](../doc/EndpointMap.md) и [развёртывание](../doc/DEPLOYMENT.md).
+- [Геймдизайн Synaps 25](../doc/game-design/README.md) — материалы из ветки `archive/synaps-25`.
+- [Инструкции для агентов](../AGENTS.md) и [история первоначального разбора PRD](../.protocols/PRD-BOOTSTRAP/decision-log.md).

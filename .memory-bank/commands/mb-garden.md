@@ -1,5 +1,5 @@
 ---
-description: Регулярное обслуживание Memory Bank: линт, чистка, архивация, устранение drift.
+description: "Регулярное обслуживание Memory Bank: линт, чистка, архивация, устранение drift."
 status: active
 ---
 # /mb-garden — Memory Bank maintenance
