@@ -1,8 +1,8 @@
 ---
-description: EP-002 Local Communication: glade chat, whisper and district chat.
+description: "EP-002 Local Communication: glade chat, whisper and district chat."
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/EndpointMap.md
 ---
 # EP-002 Local Communication

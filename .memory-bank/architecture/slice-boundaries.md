@@ -3,7 +3,7 @@ description: Ownership, contours, dependencies and allowed cross-slice calls for
 status: draft
 source_of_truth:
   - doc/ARCHITECTURE.md
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/EndpointMap.md
 ---
 # Slice Boundaries

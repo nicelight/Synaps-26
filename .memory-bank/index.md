@@ -7,6 +7,8 @@ status: active
 ## Навигация
 
 - [.memory-bank/mbb/index.md](mbb/index.md): Правила ведения Memory Bank (MBB).
+- [Геймдизайн Synaps](gdd/index.md) (L0) — замысел, игровые циклы и правила механик.
+- [PRD](prd.md) — черновик требований к социальному MVP.
 - [.memory-bank/product.md](product.md): Продукт (C4 L1).
 - [.memory-bank/requirements.md](requirements.md): Требования + RTM.
 - [.memory-bank/epics/index.md](epics/index.md): Эпики (C4 L2).
@@ -21,7 +23,6 @@ status: active
 - [.memory-bank/guides/](guides/): Valid HOW docs для использования, запуска и troubleshooting.
 - [.memory-bank/adrs/](adrs/): ADR решения.
 
-- [doc/PRD.md](../doc/PRD.md): Рабочий PRD MVP.
 - [doc/BRIEF.md](../doc/BRIEF.md): Повествовательный brief MVP.
 - [doc/GLOSSARY.md](../doc/GLOSSARY.md): Полный MVP-глоссарий.
 - [doc/EndpointMap.md](../doc/EndpointMap.md): MVP v0 API/DTO/event skeleton.
@@ -39,7 +40,7 @@ status: active
 - [.memory-bank/testing/index.md](testing/index.md): Testing strategy.
 - [.memory-bank/testing/feature-gates.md](testing/feature-gates.md): Minimum gates per feature.
 - [.memory-bank/skills/index.md](skills/index.md): Skill registry.
-- [.memory-bank/commands/index.md](commands/index.md): Command router for `/prd`, `/review`, `/prd-to-tasks`, `/execute` and related workflows.
+- [Прежние команды](commands/index.md) — справочные материалы старой версии DevRails. Текущие точки входа перечислены в [AGENTS.md](../AGENTS.md).
 - [.memory-bank/workflows/autonomy-policy.md](workflows/autonomy-policy.md): Guardrails and terminal states for unattended autonomous runs.
 - [.memory-bank/workflows/execute-loop.md](workflows/execute-loop.md): Execution loop and dependency rules for TASK work.
 - [.memory-bank/workflows/mb-sync.md](workflows/mb-sync.md): Memory Bank synchronization workflow.

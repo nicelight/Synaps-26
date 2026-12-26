@@ -1,8 +1,8 @@
 ---
-description: EP-005 Operations, realtime and extension foundations: safety, admin, mini-games, notifications and SSE.
+description: "EP-005 Operations, realtime and extension foundations: safety, admin, mini-games, notifications and SSE."
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/EndpointMap.md
 ---
 # EP-005 Operations Realtime Extensions

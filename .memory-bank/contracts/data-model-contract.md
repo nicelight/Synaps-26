@@ -2,7 +2,7 @@
 description: Persistence ownership, aggregate boundaries and cross-slice data access contract for Synaps MVP.
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/GLOSSARY.md
   - doc/ARCHITECTURE.md
 ---

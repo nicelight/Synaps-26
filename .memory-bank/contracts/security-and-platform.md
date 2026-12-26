@@ -2,7 +2,7 @@
 description: Normative security and platform contract for Telegram auth, location privacy, RBAC, moderation access, retention, idempotency, outbox/SSE and error payloads.
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/EndpointMap.md
   - doc/ARCHITECTURE.md
 ---

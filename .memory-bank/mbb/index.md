@@ -15,7 +15,7 @@ status: active
 3. Use annotated links: `[.memory-bank/path](rel-path): короткое описание`.
 4. Atomic docs: one concept per doc; keep ~≤500 lines.
 5. Duo docs remain valid: `architecture/` (WHAT/WHY) + `guides/` (HOW), cross-link both ways for concepts that use the classic pair model.
-6. C4 layering: L1 product → L2 epics → L3 features → L4 plans/tasks.
+6. В Synaps [геймдизайн L0](../gdd/index.md) служит источником для [PRD версии](../prd.md). Декомпозиция DevRails — L1 product → L2 epics → L3 features → L4 plans/tasks.
 7. Docs First: update MB immediately after finishing a task.
 8. Refactor MB every 5–10 updates (split, merge, archive).
 9. Separate facts from interpretations: mark hypotheses explicitly ("предположительно", "требует проверки").

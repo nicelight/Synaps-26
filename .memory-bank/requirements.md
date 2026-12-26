@@ -2,7 +2,7 @@
 description: Требования (REQ-IDs) + traceability matrix (RTM).
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/BRIEF.md
   - doc/EndpointMap.md
 ---
@@ -23,10 +23,12 @@ source_of_truth:
 - REQ-007: Server-side geo validation MUST enforce freshness, accuracy, suspicious movement and maximum movement speed rules.
 - REQ-008: Character statuses MUST include preset topic groups and a custom status gate requiring family membership or at least `7` friends.
 - REQ-009: The system MUST support public glade conversations based on a computed `50 m` glade around active participants.
+  - [GD-002 · Поляна](gdd/world/glade.md) задаёт радиус. При пересмотре § 6.4 PRD учесть [GD-003 · Охват беседы](gdd/social/conversation-propagation.md). В апрельском MVP достаточно одного участника, в новом замысле для распространения начавшейся беседы нужны двое рядом.
 - REQ-010: The system MUST support one-to-one whisper conversations only within glade proximity and with privacy from normal users.
 - REQ-011: The system MUST support districts as `GeoZone` records with persistent district chats and write access based on verified location.
 - REQ-012: The system MUST support spots as `GeoZone` records and show only active `social` and `trash` spots to normal users in MVP.
 - REQ-013: Friendship MUST require mutual public conversation progress and near-synchronous handshake-distance confirmation within `5 m`.
+  - [GD-005 · Дружба](gdd/social/friendship.md) и [GD-004 · Рукопожатие](gdd/social/handshake.md) описывают знакомство и подтверждение связи. Требование касается её установления.
 - REQ-014: Families MUST be created by `5` mutually established friends meeting location rules and MUST include elders, membership and leave flow.
 - REQ-015: Family governance MUST support elder votes and block decisions when required council composition is invalid.
 - REQ-016: Family congress chat MUST be accessible only to active family elders and keep history.
@@ -39,6 +41,7 @@ source_of_truth:
 - REQ-023: API errors MUST use the common error envelope and stable error codes.
 - REQ-024: Sensitive location and auth payloads MUST NOT be written to application logs; location/report retention MUST follow MVP defaults.
 - REQ-025: Character settings MUST support active location intervals `3/5/10/15 sec`, default `10 sec`, background target `300 sec`, and offline marker visibility `5-60 min` with default `5 min`.
+  - [GD-001 · Присутствие](gdd/world/presence.md) описывает вход и выход из мира. Срок показа последней отметки офлайн-персонажа на карте — отдельное свойство MVP.
 - REQ-026: Admin chat history/search MUST be specified as a case/admin-scoped, audited and retention-aware capability before implementation of `/admin/chat-search`.
 - REQ-027: Security/platform contracts MUST define Telegram auth validation, RBAC, retention, idempotency semantics, outbox/SSE payload allowlists and error anti-leak rules before implementation.
 

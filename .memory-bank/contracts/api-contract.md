@@ -3,7 +3,7 @@ description: API contract rules for endpoints, DTOs, validation, errors and vers
 status: draft
 source_of_truth:
   - doc/EndpointMap.md
-  - doc/PRD.md
+  - .memory-bank/prd.md
 ---
 # API Contract
 

@@ -1,8 +1,8 @@
 ---
-description: EP-001 Foundation: onboarding, statuses, map presence, geo zones and spots.
+description: "EP-001 Foundation: onboarding, statuses, map presence, geo zones and spots."
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/BRIEF.md
   - doc/EndpointMap.md
 ---

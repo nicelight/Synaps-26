@@ -1,8 +1,8 @@
 ---
-description: Product brief (C4 L1): что это, для кого, core value, ограничения.
+description: "Product brief (C4 L1): что это, для кого, core value, ограничения."
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/BRIEF.md
   - doc/GLOSSARY.md
 ---
@@ -47,7 +47,7 @@ Core loop:
 - MVP does not implement resource economy, inventory, crafting, buildings, production, full mini-game gameplay, NPU/datasets or paid monetization.
 
 ## Source Artifacts
-- [doc/PRD.md](../doc/PRD.md): detailed PRD and vertical slice list.
+- [.memory-bank/prd.md](prd.md): detailed PRD and vertical slice list.
 - [doc/BRIEF.md](../doc/BRIEF.md): compact product brief and privacy tone.
 - [doc/GLOSSARY.md](../doc/GLOSSARY.md): MVP vocabulary.
 - [doc/EndpointMap.md](../doc/EndpointMap.md): initial endpoint/DTO/event map.

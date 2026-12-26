@@ -3,7 +3,7 @@
 Version: 1.0 draft  
 Date: 2026-04-28  
 Status: canonical draft for MVP architecture  
-Source of truth inputs: `doc/PRD.md`, `doc/BRIEF.md`, `doc/GLOSSARY.md`, `doc/EndpointMap.md`
+Source of truth inputs: `.memory-bank/prd.md`, `doc/BRIEF.md`, `doc/GLOSSARY.md`, `doc/EndpointMap.md`
 
 ## 1. Purpose
 

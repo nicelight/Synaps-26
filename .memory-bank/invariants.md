@@ -2,7 +2,7 @@
 description: Глобальные инварианты и запреты проекта (MUST/NEVER).
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/BRIEF.md
   - doc/GLOSSARY.md
 ---

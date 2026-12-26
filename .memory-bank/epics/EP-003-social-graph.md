@@ -1,8 +1,8 @@
 ---
-description: EP-003 Social Graph: friendship through conversation and physical proximity.
+description: "EP-003 Social Graph: friendship through conversation and physical proximity."
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/BRIEF.md
 ---
 # EP-003 Social Graph

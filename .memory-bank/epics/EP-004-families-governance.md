@@ -1,8 +1,8 @@
 ---
-description: EP-004 Families and Governance: family foundation, elders, votes and congress.
+description: "EP-004 Families and Governance: family foundation, elders, votes and congress."
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/BRIEF.md
   - doc/EndpointMap.md
 ---

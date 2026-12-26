@@ -2,7 +2,7 @@
 description: Стратегия тестирования и верификации (quality gates, anti-cheat, UI/e2e).
 status: active
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/EndpointMap.md
 ---
 # Testing & Verification

@@ -1,6 +1,7 @@
 ---
 description: TASK-W0-002 verification initially failed because empty PostgreSQL/PostGIS migration evidence was missing.
-status: closed
+status: archived
+bug_status: closed
 ---
 # BUG-W0-002-DB-VERIFY
 

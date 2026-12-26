@@ -2,7 +2,7 @@
 description: Baseline lifecycle/state-machine specs required before implementation of high-risk MVP slices.
 status: draft
 source_of_truth:
-  - doc/PRD.md
+  - .memory-bank/prd.md
   - doc/EndpointMap.md
 ---
 # State Machines Baseline

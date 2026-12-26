@@ -5,7 +5,7 @@ status: archived
 # PRD Bootstrap Plan
 
 ## Inputs
-- [doc/PRD.md](../../doc/PRD.md): рабочий PRD MVP.
+- [.memory-bank/prd.md](../../.memory-bank/prd.md): рабочий PRD MVP.
 - [doc/BRIEF.md](../../doc/BRIEF.md): продуктовый brief и privacy tone.
 - [doc/GLOSSARY.md](../../doc/GLOSSARY.md): normative vocabulary MVP.
 - [doc/EndpointMap.md](../../doc/EndpointMap.md): первичный API/DTO/event skeleton.
